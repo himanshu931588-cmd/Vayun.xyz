@@ -9,14 +9,17 @@ import {
   Trash2,
   Sliders,
   Sparkles,
-  ArrowLeftRight
+  ArrowLeftRight,
+  FileText,
+  FileArchive
 } from 'lucide-react';
 import {
-  compressImageToTargetKb,
+  compressAnyFileToTargetKb,
+  createBatchZipBlob,
   formatFileBytes,
   OutputImageFormat,
   DimensionPreset,
-  ImageCompressionResult
+  CompressionResult
 } from '../../utils/kbCompressor';
 import { convertImagesToPdf } from '../../utils/pdfEngines';
 import { ToolId } from '../../types';
@@ -30,20 +33,25 @@ interface MbToKbViewProps {
 interface BatchItem {
   id: string;
   file: File;
-  previewUrl: string;
-  result?: ImageCompressionResult;
+  isImage: boolean;
+  previewUrl?: string;
+  result?: CompressionResult;
   isProcessing: boolean;
   error?: string;
 }
 
 const TARGET_PRESETS = [
-  { kb: 10, label: '10 KB', hint: 'Signature' },
   { kb: 20, label: '20 KB', hint: 'Small ID' },
   { kb: 50, label: '50 KB', hint: 'Passport / Form' },
   { kb: 100, label: '100 KB', hint: 'Document Scan' },
-  { kb: 200, label: '200 KB', hint: 'Portal Max' },
-  { kb: 500, label: '500 KB', hint: 'Web Ready' }
+  { kb: 200, label: '200 KB', hint: 'Portal Limit' },
+  { kb: 500, label: '500 KB', hint: 'Web / Email' },
+  { kb: 1024, label: '1 MB', hint: 'Large PDF / HD' }
 ];
+
+function isImageFile(file: File): boolean {
+  return file.type.startsWith('image/') || /\.(jpe?g|png|webp|bmp|gif|avif|svg)$/i.test(file.name);
+}
 
 export const MbToKbView: React.FC<MbToKbViewProps> = ({
   onBack,
@@ -57,6 +65,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
   const [preset, setPreset] = useState<DimensionPreset>('auto');
   const [isBatchRunning, setIsBatchRunning] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isExportingZip, setIsExportingZip] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
 
   const itemsRef = useRef<BatchItem[]>(items);
@@ -65,7 +74,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
   useEffect(() => {
     return () => {
       itemsRef.current.forEach((item) => {
-        URL.revokeObjectURL(item.previewUrl);
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
         if (item.result?.url) URL.revokeObjectURL(item.result.url);
       });
     };
@@ -73,18 +82,20 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
 
   const addFiles = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const validImages = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
-    if (validImages.length === 0) return;
+    const files = Array.from(fileList);
 
-    const newItems: BatchItem[] = validImages.map((file, idx) => ({
-      id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
-      file,
-      previewUrl: URL.createObjectURL(file),
-      isProcessing: false
-    }));
+    const newItems: BatchItem[] = files.map((file, idx) => {
+      const imgFlag = isImageFile(file);
+      return {
+        id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+        file,
+        isImage: imgFlag,
+        previewUrl: imgFlag ? URL.createObjectURL(file) : undefined,
+        isProcessing: false
+      };
+    });
 
     setItems((prev) => [...prev, ...newItems]);
-    // Immediately compress newly added files with current settings
     runCompressionForItems(newItems, targetKb, format, preset);
   };
 
@@ -104,7 +115,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
 
     for (const entry of targetList) {
       try {
-        const res = await compressImageToTargetKb(entry.file, {
+        const res = await compressAnyFileToTargetKb(entry.file, {
           targetKb: Math.max(5, kb),
           format: fmt,
           preset: dimPreset
@@ -139,7 +150,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
     setItems((prev) => {
       const target = prev.find((i) => i.id === id);
       if (target) {
-        URL.revokeObjectURL(target.previewUrl);
+        if (target.previewUrl) URL.revokeObjectURL(target.previewUrl);
         if (target.result?.url) URL.revokeObjectURL(target.result.url);
       }
       return prev.filter((i) => i.id !== id);
@@ -148,22 +159,24 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
 
   const handleClearAll = () => {
     items.forEach((item) => {
-      URL.revokeObjectURL(item.previewUrl);
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
       if (item.result?.url) URL.revokeObjectURL(item.result.url);
     });
     setItems([]);
   };
 
   const handleExportCompressedPdf = async () => {
-    const readyFiles = items
-      .filter((i) => i.result)
-      .map((i) => new File([i.result!.blob], i.result!.fileName, { type: i.result!.format }));
+    const readyImageFiles = items
+      .filter((i) => i.result && i.result.kind === 'image')
+      .map((i) => new File([i.result!.blob], i.result!.fileName, { type: i.result!.mimeType }));
 
-    if (readyFiles.length === 0) return;
+    if (readyImageFiles.length === 0) return;
     setIsExportingPdf(true);
     try {
-      const pdfBytes = await convertImagesToPdf(readyFiles, 'portrait', 20);
-      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const pdfBytes = await convertImagesToPdf(readyImageFiles, 'portrait', 20);
+      const copy = new Uint8Array(pdfBytes.length);
+      copy.set(pdfBytes);
+      const blob = new Blob([copy.buffer], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -179,9 +192,33 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
     }
   };
 
+  const handleDownloadAllZip = async () => {
+    const ready = items.filter((i) => i.result).map((i) => i.result!);
+    if (ready.length === 0) return;
+    setIsExportingZip(true);
+    try {
+      const zipBlob = await createBatchZipBlob(
+        ready.map((r) => ({ fileName: r.fileName, blob: r.blob }))
+      );
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vayun_compressed_${ready.length}_files.zip`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('ZIP export error:', err);
+    } finally {
+      setIsExportingZip(false);
+    }
+  };
+
   const totalOriginal = items.reduce((sum, i) => sum + i.file.size, 0);
   const totalCompressed = items.reduce((sum, i) => sum + (i.result?.compressedSize ?? 0), 0);
   const allDone = items.length > 0 && items.every((i) => Boolean(i.result));
+  const hasReadyImages = items.some((i) => i.result?.kind === 'image');
   const totalSavedPct =
     allDone && totalOriginal > 0
       ? Math.max(0, Math.round(((totalOriginal - totalCompressed) / totalOriginal) * 100))
@@ -190,7 +227,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
   return (
     <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-5 sm:space-y-6 animate-fade-in">
       {/* Top Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <button
           onClick={onBack}
           className={`flex items-center gap-1.5 text-xs font-mono transition-colors ${
@@ -212,7 +249,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
               }`}
             >
               <ArrowLeftRight className="w-3.5 h-3.5 text-emerald-500" />
-              <span>MB ↔ KB Unit Calculator</span>
+              <span>MB ↔ KB Calculator</span>
             </button>
           )}
           {items.length > 0 && (
@@ -231,27 +268,27 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
       </div>
 
       {/* Header */}
-      <div className={`space-y-2 pb-5 border-b ${isLight ? 'border-[#E8E1D3]' : 'border-[#123826]'}`}>
-        <div className="flex flex-wrap items-center gap-2.5">
+      <div className={`space-y-2 pb-4 sm:pb-5 border-b ${isLight ? 'border-[#E8E1D3]' : 'border-[#123826]'}`}>
+        <div className="flex flex-wrap items-center gap-2">
           <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider border ${
             isLight ? 'border-[#DDD3C1] bg-[#EFE9DC] text-[#0A2618]' : 'border-[#194E36] bg-[#0D2E20] text-[#6EE7B7]'
           }`}>
-            Low-KB Optimizer
+            Low-KB File Engine
           </span>
           <span className={`text-[11px] font-mono ${isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'}`}>
-            100% Client-Side RAM • Zero Server Uploads
+            Images • PDFs • JSON/CSV/Files • 100% In-Browser RAM
           </span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-[#0A2618] dark:text-[#FAF7F2]">
-          MB to KB Compressor
+          MB to KB Compressor & File Converter
         </h1>
         <p className={`text-xs sm:text-sm max-w-2xl leading-relaxed ${isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'}`}>
-          Shrink multi-megabyte photos, ID scans, signatures, and screenshots down to an exact target KB size (e.g. 20 KB, 50 KB, 100 KB) for portals and forms without leaving browser memory.
+          Convert and compress large MB photos, scanned PDFs, PNGs, and data files down into exact low-KB sizes (20 KB, 50 KB, 100 KB, 500 KB) cleanly in your browser memory.
         </p>
       </div>
 
       {/* Controls Card: Target KB + Format + Dimension Presets */}
-      <div className={`p-5 rounded-2xl border space-y-5 ${
+      <div className={`p-4 sm:p-5 rounded-2xl border space-y-5 ${
         isLight ? 'bg-[#FFFDF9] border-[#E8E1D3] shadow-xs' : 'bg-[#0A2419] border-[#123826]'
       }`}>
         {/* Target KB Presets & Custom Slider */}
@@ -268,10 +305,10 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
               <input
                 type="number"
                 min={5}
-                max={5000}
+                max={10240}
                 value={targetKb}
-                onChange={(e) => setTargetKb(Math.max(5, Math.min(5000, parseInt(e.target.value, 10) || 50)))}
-                className={`w-20 px-2.5 py-1 rounded-lg border text-xs font-mono font-bold text-center focus:outline-hidden ${
+                onChange={(e) => setTargetKb(Math.max(5, Math.min(10240, parseInt(e.target.value, 10) || 50)))}
+                className={`w-20 px-2.5 py-1 rounded-lg border text-sm sm:text-xs font-mono font-bold text-center focus:outline-hidden ${
                   isLight
                     ? 'bg-[#FAF7F2] border-[#DDD3C1] text-[#0A2618] focus:border-[#1E5638]'
                     : 'bg-[#061A12] border-[#194E36] text-[#FAF7F2] focus:border-[#6EE7B7]'
@@ -318,9 +355,9 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
           <input
             type="range"
             min={5}
-            max={1000}
+            max={2048}
             step={5}
-            value={Math.min(1000, targetKb)}
+            value={Math.min(2048, targetKb)}
             onChange={(e) => setTargetKb(parseInt(e.target.value, 10))}
             className="w-full accent-emerald-600 cursor-pointer"
           />
@@ -332,7 +369,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
             <span className={`text-[11px] font-mono uppercase font-semibold block ${
               isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'
             }`}>
-              Output Format
+              Image Output Format
             </span>
             <div className={`p-1 rounded-xl border grid grid-cols-3 gap-1 ${
               isLight ? 'bg-[#EFE9DC] border-[#DDD3C1]' : 'bg-[#04120C] border-[#123826]'
@@ -364,12 +401,12 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
             <span className={`text-[11px] font-mono uppercase font-semibold block ${
               isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'
             }`}>
-              Max Dimension Preset
+              Max Dimension Preset (Images)
             </span>
             <select
               value={preset}
               onChange={(e) => setPreset(e.target.value as DimensionPreset)}
-              className={`w-full px-3 py-2 rounded-xl border text-xs font-mono focus:outline-hidden ${
+              className={`w-full px-3 py-2 rounded-xl border text-sm sm:text-xs font-mono focus:outline-hidden ${
                 isLight
                   ? 'bg-[#FAF7F2] border-[#E8E1D3] text-[#0A2618] focus:border-[#1E5638]'
                   : 'bg-[#061A12] border-[#123826] text-[#FAF7F2] focus:border-[#226343]'
@@ -401,12 +438,12 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={handleCompressAll}
                 disabled={isBatchRunning}
-                className={`px-4 py-2 rounded-xl text-xs font-mono font-semibold flex items-center gap-1.5 transition-all active:scale-95 ${
+                className={`flex-1 sm:flex-initial justify-center px-4 py-2.5 sm:py-2 rounded-xl text-xs font-mono font-semibold flex items-center gap-1.5 transition-all active:scale-95 ${
                   isLight
                     ? 'bg-[#0A2618] text-[#FAF7F2] hover:bg-[#12432B]'
                     : 'bg-[#FAF7F2] text-[#061A12] hover:bg-[#EAE4D8]'
@@ -420,24 +457,40 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                 ) : (
                   <>
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Compress to ≤ {targetKb} KB</span>
+                    <span>Compress to ≤ {targetKb >= 1024 ? `${(targetKb / 1024).toFixed(1)} MB` : `${targetKb} KB`}</span>
                   </>
                 )}
               </button>
 
-              {allDone && (
+              {allDone && hasReadyImages && (
                 <button
                   type="button"
                   onClick={handleExportCompressedPdf}
                   disabled={isExportingPdf}
-                  className={`px-4 py-2 rounded-xl border text-xs font-mono font-medium flex items-center gap-1.5 transition-all active:scale-95 ${
+                  className={`px-3.5 py-2.5 sm:py-2 rounded-xl border text-xs font-mono font-medium flex items-center gap-1.5 transition-all active:scale-95 ${
                     isLight
                       ? 'border-[#DDD3C1] bg-[#FAF7F2] hover:bg-[#EFE9DC] text-[#0A2618]'
                       : 'border-[#194E36] bg-[#061A12] hover:bg-[#0D2E20] text-[#6EE7B7]'
                   }`}
                 >
                   <FileDown className="w-3.5 h-3.5" />
-                  <span>{isExportingPdf ? 'Building PDF...' : 'Save as Low-KB PDF'}</span>
+                  <span>{isExportingPdf ? 'Building PDF...' : 'Low-KB PDF'}</span>
+                </button>
+              )}
+
+              {allDone && items.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleDownloadAllZip}
+                  disabled={isExportingZip}
+                  className={`px-3.5 py-2.5 sm:py-2 rounded-xl border text-xs font-mono font-medium flex items-center gap-1.5 transition-all active:scale-95 ${
+                    isLight
+                      ? 'border-[#DDD3C1] bg-[#FAF7F2] hover:bg-[#EFE9DC] text-[#0A2618]'
+                      : 'border-[#194E36] bg-[#061A12] hover:bg-[#0D2E20] text-[#6EE7B7]'
+                  }`}
+                >
+                  <FileArchive className="w-3.5 h-3.5" />
+                  <span>{isExportingZip ? 'Zipping...' : 'Download All (.zip)'}</span>
                 </button>
               )}
             </div>
@@ -467,14 +520,14 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
       >
         <Upload className={`w-8 h-8 mb-3 ${isLight ? 'text-[#2D4A39]' : 'text-[#6EE7B7]'}`} />
         <span className="text-sm font-serif font-bold text-[#0A2618] dark:text-[#FAF7F2]">
-          {items.length > 0 ? 'Add more images to compress' : 'Drop MB images here or click to browse'}
+          {items.length > 0 ? 'Add more MB files to compress' : 'Drop MB Images, PDFs, or Data Files here'}
         </span>
         <span className={`text-xs font-mono mt-1 ${isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'}`}>
-          Supports JPG, PNG, WebP, BMP • Automatically targets ≤ {targetKb} KB in RAM
+          Supports JPG, PNG, WebP, PDF, JSON, CSV & large files • Target ≤ {targetKb >= 1024 ? `${(targetKb / 1024).toFixed(1)} MB` : `${targetKb} KB`} in RAM
         </span>
         <input
           type="file"
-          accept="image/*"
+          accept="image/*,.pdf,.json,.csv,.txt,.xml,.log,*/*"
           multiple
           onChange={(e) => {
             addFiles(e.target.files);
@@ -494,15 +547,24 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                 isLight ? 'bg-[#FFFDF9] border-[#E8E1D3] shadow-xs' : 'bg-[#0A2419] border-[#123826]'
               }`}
             >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <img
-                  src={item.result?.url || item.previewUrl}
-                  alt={item.file.name}
-                  className={`w-14 h-14 rounded-xl object-cover border shrink-0 ${
-                    isLight ? 'border-[#E8E1D3]' : 'border-[#123826]'
-                  }`}
-                />
-                <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-3.5 min-w-0 w-full sm:w-auto">
+                {item.isImage && (item.result?.url || item.previewUrl) ? (
+                  <img
+                    src={item.result?.url || item.previewUrl}
+                    alt={item.file.name}
+                    className={`w-14 h-14 rounded-xl object-cover border shrink-0 ${
+                      isLight ? 'border-[#E8E1D3]' : 'border-[#123826]'
+                    }`}
+                  />
+                ) : (
+                  <div className={`w-14 h-14 rounded-xl border flex items-center justify-center shrink-0 ${
+                    isLight ? 'bg-[#EFE9DC] border-[#DDD3C1] text-[#0A2618]' : 'bg-[#061A12] border-[#194E36] text-[#6EE7B7]'
+                  }`}>
+                    <FileText className="w-6 h-6" />
+                  </div>
+                )}
+
+                <div className="min-w-0 space-y-1 flex-1">
                   <div className="text-xs sm:text-sm font-serif font-bold truncate text-[#0A2618] dark:text-[#FAF7F2]">
                     {item.file.name}
                   </div>
@@ -519,17 +581,24 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                         <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold ${
                           isLight ? 'bg-[#EFE9DC] text-[#0A2618]' : 'bg-[#061A12] text-[#6EE7B7]'
                         }`}>
-                          -{item.result.savedPercent}%
+                          -{item.result.savedPercent}% • {item.result.formatLabel}
                         </span>
-                        <span className="text-[11px] opacity-80">
-                          {item.result.width}×{item.result.height} • Q{item.result.qualityUsed}
-                        </span>
+                        {item.result.width && item.result.height && (
+                          <span className="text-[11px] opacity-80">
+                            {item.result.width}×{item.result.height} • Q{item.result.qualityUsed}
+                          </span>
+                        )}
+                        {typeof item.result.imagesRecompressed === 'number' && item.result.imagesRecompressed > 0 && (
+                          <span className="text-[11px] opacity-80">
+                            {item.result.imagesRecompressed} embedded img{item.result.imagesRecompressed > 1 ? 's' : ''} packed
+                          </span>
+                        )}
                       </>
                     )}
                     {item.isProcessing && (
                       <span className="text-emerald-500 flex items-center gap-1">
                         <RefreshCw className="w-3 h-3 animate-spin" />
-                        Optimizing...
+                        Compressing...
                       </span>
                     )}
                     {item.error && <span className="text-red-500">{item.error}</span>}
@@ -538,9 +607,11 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                     <div className="text-[10px] font-mono flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                       <Check className="w-3 h-3" />
                       <span>
-                        {item.result.targetMet
+                        {item.result.kind === 'archive'
+                          ? `Compressed as ${item.result.formatLabel}`
+                          : item.result.targetMet
                           ? `Strictly under ${targetKb} KB target`
-                          : `Closest achievable (${formatFileBytes(item.result.compressedSize)}) — try WebP or smaller preset`}
+                          : `Closest achievable (${formatFileBytes(item.result.compressedSize)})`}
                       </span>
                     </div>
                   )}
@@ -559,13 +630,13 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                     }`}
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Download ({Math.max(1, Math.round(item.result.compressedSize / 1024))} KB)</span>
+                    <span>Download ({formatFileBytes(item.result.compressedSize)})</span>
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={() => handleRemoveItem(item.id)}
-                  className={`p-2 rounded-xl border transition-colors ${
+                  className={`p-2.5 sm:p-2 rounded-xl border transition-colors ${
                     isLight
                       ? 'border-[#E8E1D3] hover:bg-[#F5F0E6] text-[#3B5445]'
                       : 'border-[#123826] hover:bg-[#0E3223] text-[#8AA898]'

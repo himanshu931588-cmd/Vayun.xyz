@@ -20,7 +20,8 @@ import {
   Coffee,
   ShieldCheck,
   Download,
-  ArrowLeftRight
+  ArrowLeftRight,
+  Minimize2
 } from 'lucide-react';
 import { getStoredApiKey } from '../../utils/geminiApi';
 
@@ -86,14 +87,16 @@ export const Header: React.FC<HeaderProps> = ({
     currentTool === 'viva-defense-badge' ||
     currentTool === 'chaos-wind-tunnel';
 
+  const isMbToKb = currentTool === 'mb-to-kb';
+
   const isPdfTool =
-    selectedCategory === 'pdf' || 
+    !isMbToKb &&
+    (selectedCategory === 'pdf' || 
     currentTool === 'merge-pdf' || 
     currentTool === 'split-pdf' || 
     currentTool === 'compress-pdf' || 
-    currentTool === 'mb-to-kb' || 
     currentTool === 'image-to-pdf' || 
-    currentTool === 'resume-builder';
+    currentTool === 'resume-builder');
 
   const isAiTool =
     selectedCategory === 'ai' || 
@@ -143,21 +146,36 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </div>
 
-            {/* Streamlined Navigation Tabs (Clean, uncluttered, balanced with big icons) */}
-            <nav className="hidden md:flex items-center gap-1.5 text-xs sm:text-[13px] shrink-0 font-medium">
+            {/* Streamlined Navigation Tabs (Clean, uncluttered) */}
+            <nav className="hidden md:flex items-center gap-1 text-xs sm:text-[13px] shrink-0 font-medium">
               <button
                 onClick={() => {
                   onSelectTool('home');
                   onSelectCategory('all');
                 }}
-                className={`h-10 px-3 rounded-xl transition-all flex items-center gap-2 shrink-0 select-none active:scale-95 group ${
+                className={`h-9 px-2.5 lg:px-3 rounded-xl transition-all flex items-center gap-1.5 shrink-0 select-none active:scale-95 group ${
                   currentTool === 'home' && selectedCategory === 'all'
                     ? isLight ? 'text-[#0A2618] font-semibold bg-[#EFE9DC]/90 border border-[#DDD3C1]' : 'text-[#FAF7F2] font-semibold bg-[#0D2E20] border border-[#194E36]'
                     : isLight ? 'text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#F2ECE1]' : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
                 }`}
               >
-                <LayoutGrid className="w-4.5 h-4.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
+                <LayoutGrid className="w-4 h-4 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
                 <span>Overview</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  onSelectTool('mb-to-kb');
+                  onSelectCategory('pdf');
+                }}
+                className={`h-9 px-2.5 lg:px-3 rounded-xl transition-all flex items-center gap-1.5 shrink-0 select-none active:scale-95 group ${
+                  isMbToKb
+                    ? isLight ? 'text-[#0A2618] font-semibold bg-[#EFE9DC]/90 border border-[#DDD3C1]' : 'text-[#FAF7F2] font-semibold bg-[#0D2E20] border border-[#194E36]'
+                    : isLight ? 'text-[#12432B] font-semibold hover:text-[#0A2618] hover:bg-[#F2ECE1]' : 'text-[#6EE7B7] font-semibold hover:text-[#FAF7F2] hover:bg-[#0A2419]'
+                }`}
+              >
+                <Minimize2 className="w-4 h-4 shrink-0 opacity-90 group-hover:opacity-100 transition-opacity" />
+                <span>MB → KB</span>
               </button>
 
               <button
@@ -165,13 +183,13 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTool('vayun-convert');
                   onSelectCategory('convert');
                 }}
-                className={`h-10 px-3 rounded-xl transition-all flex items-center gap-2 shrink-0 select-none active:scale-95 group ${
+                className={`h-9 px-2.5 lg:px-3 rounded-xl transition-all flex items-center gap-1.5 shrink-0 select-none active:scale-95 group ${
                   isConvertTool
                     ? isLight ? 'text-[#0A2618] font-semibold bg-[#EFE9DC]/90 border border-[#DDD3C1]' : 'text-[#FAF7F2] font-semibold bg-[#0D2E20] border border-[#194E36]'
                     : isLight ? 'text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#F2ECE1]' : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
                 }`}
               >
-                <ArrowLeftRight className="w-4.5 h-4.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
+                <ArrowLeftRight className="w-4 h-4 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
                 <span>Convert</span>
               </button>
 
@@ -180,28 +198,28 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTool('vayun-flow');
                   onSelectCategory('developer');
                 }}
-                className={`h-10 px-3 rounded-xl transition-all flex items-center gap-2 shrink-0 select-none active:scale-95 group ${
+                className={`h-9 px-2.5 lg:px-3 rounded-xl transition-all flex items-center gap-1.5 shrink-0 select-none active:scale-95 group ${
                   isDeveloperTool
                     ? isLight ? 'text-[#0A2618] font-semibold bg-[#EFE9DC]/90 border border-[#DDD3C1]' : 'text-[#FAF7F2] font-semibold bg-[#0D2E20] border border-[#194E36]'
                     : isLight ? 'text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#F2ECE1]' : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
                 }`}
               >
-                <Network className="w-4.5 h-4.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
+                <Network className="w-4 h-4 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
                 <span>Flow</span>
               </button>
 
               <button
                 onClick={() => {
-                  onSelectTool('merge-pdf');
+                  onSelectTool('compress-pdf');
                   onSelectCategory('pdf');
                 }}
-                className={`h-10 px-3 rounded-xl transition-all flex items-center gap-2 shrink-0 select-none active:scale-95 group ${
+                className={`h-9 px-2.5 lg:px-3 rounded-xl transition-all flex items-center gap-1.5 shrink-0 select-none active:scale-95 group ${
                   isPdfTool
                     ? isLight ? 'text-[#0A2618] font-semibold bg-[#EFE9DC]/90 border border-[#DDD3C1]' : 'text-[#FAF7F2] font-semibold bg-[#0D2E20] border border-[#194E36]'
                     : isLight ? 'text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#F2ECE1]' : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
                 }`}
               >
-                <FileText className="w-4.5 h-4.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
+                <FileText className="w-4 h-4 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
                 <span>PDF</span>
               </button>
 
@@ -210,13 +228,13 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTool('thread-rescuer');
                   onSelectCategory('ai');
                 }}
-                className={`h-10 px-3 rounded-xl transition-all flex items-center gap-2 shrink-0 select-none active:scale-95 group ${
+                className={`h-9 px-2.5 lg:px-3 rounded-xl transition-all flex items-center gap-1.5 shrink-0 select-none active:scale-95 group ${
                   isAiTool
                     ? isLight ? 'text-[#0A2618] font-semibold bg-[#EFE9DC]/90 border border-[#DDD3C1]' : 'text-[#FAF7F2] font-semibold bg-[#0D2E20] border border-[#194E36]'
                     : isLight ? 'text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#F2ECE1]' : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
                 }`}
               >
-                <BrainCircuit className="w-4.5 h-4.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
+                <BrainCircuit className="w-4 h-4 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
                 <span>AI</span>
               </button>
 
@@ -225,14 +243,15 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTool('invoice-maker');
                   onSelectCategory('billing');
                 }}
-                className={`h-10 px-3 rounded-xl transition-all flex items-center gap-2 shrink-0 select-none active:scale-95 group ${
+                className={`h-9 px-2.5 lg:px-3 rounded-xl transition-all flex items-center gap-1.5 shrink-0 select-none active:scale-95 group ${
                   isBillingTool
                     ? isLight ? 'text-[#0A2618] font-semibold bg-[#EFE9DC]/90 border border-[#DDD3C1]' : 'text-[#FAF7F2] font-semibold bg-[#0D2E20] border border-[#194E36]'
                     : isLight ? 'text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#F2ECE1]' : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
                 }`}
               >
-                <Receipt className="w-4.5 h-4.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
-                <span>Invoicing</span>
+                <Receipt className="w-4 h-4 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
+                <span className="hidden lg:inline">Invoicing</span>
+                <span className="lg:hidden">Bill</span>
               </button>
 
               <button
@@ -240,14 +259,15 @@ export const Header: React.FC<HeaderProps> = ({
                   onSelectTool('clean-csv');
                   onSelectCategory('tabular');
                 }}
-                className={`h-10 px-3 rounded-xl transition-all flex items-center gap-2 shrink-0 select-none active:scale-95 group ${
+                className={`h-9 px-2.5 lg:px-3 rounded-xl transition-all flex items-center gap-1.5 shrink-0 select-none active:scale-95 group ${
                   isTabularTool
                     ? isLight ? 'text-[#0A2618] font-semibold bg-[#EFE9DC]/90 border border-[#DDD3C1]' : 'text-[#FAF7F2] font-semibold bg-[#0D2E20] border border-[#194E36]'
                     : isLight ? 'text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#F2ECE1]' : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
                 }`}
               >
-                <Table className="w-4.5 h-4.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
-                <span>Tabular</span>
+                <Table className="w-4 h-4 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity" />
+                <span className="hidden lg:inline">Tabular</span>
+                <span className="lg:hidden">CSV</span>
               </button>
             </nav>
           </div>
@@ -326,6 +346,48 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
+      {/* Upper Quick Access Ribbon (Always visible on mobile & tablet for PDF Suite + MB to KB) */}
+      <div className={`md:hidden border-t px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar ${
+        isLight ? 'border-[#E8E1D3]/70 bg-[#FAF7F2]/60' : 'border-[#123826]/80 bg-[#061A12]/60'
+      }`}>
+        {[
+          { id: 'mb-to-kb' as ToolId, label: 'MB to KB Compressor', cat: 'pdf' as ToolCategory, highlight: true },
+          { id: 'compress-pdf' as ToolId, label: 'Compress PDF', cat: 'pdf' as ToolCategory },
+          { id: 'merge-pdf' as ToolId, label: 'Merge PDF', cat: 'pdf' as ToolCategory },
+          { id: 'split-pdf' as ToolId, label: 'Split PDF', cat: 'pdf' as ToolCategory },
+          { id: 'image-to-pdf' as ToolId, label: 'Image to PDF', cat: 'pdf' as ToolCategory },
+          { id: 'resume-builder' as ToolId, label: 'Resume Builder', cat: 'pdf' as ToolCategory },
+          { id: 'vayun-convert' as ToolId, label: 'Convert Hub', cat: 'convert' as ToolCategory }
+        ].map((item) => {
+          const active = currentTool === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => {
+                onSelectTool(item.id);
+                onSelectCategory(item.cat);
+                setIsMobileMenuOpen(false);
+              }}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-mono whitespace-nowrap shrink-0 border transition-all active:scale-95 ${
+                active
+                  ? isLight
+                    ? 'bg-[#0A2618] text-[#FAF7F2] border-[#0A2618] font-semibold'
+                    : 'bg-[#FAF7F2] text-[#061A12] border-[#FAF7F2] font-semibold'
+                  : item.highlight
+                  ? isLight
+                    ? 'bg-[#EFE9DC] text-[#0A2618] border-[#DDD3C1] font-semibold'
+                    : 'bg-[#0D2E20] text-[#6EE7B7] border-[#194E36] font-semibold'
+                  : isLight
+                  ? 'bg-[#FFFDF9] text-[#2D4A39] border-[#E8E1D3]'
+                  : 'bg-[#0A2419] text-[#A3C7B5] border-[#123826]'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Mobile Slide-down Navigation Menu */}
       {isMobileMenuOpen && (
         <div className={`md:hidden border-b px-3.5 py-4 space-y-3 max-h-[calc(100vh-3.5rem)] overflow-y-auto transition-colors ${
@@ -359,6 +421,25 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => {
+                onSelectTool('mb-to-kb');
+                onSelectCategory('pdf');
+                setIsMobileMenuOpen(false);
+              }}
+              className={`p-2.5 rounded-lg border text-left flex items-center gap-2 transition-all ${
+                isMbToKb
+                  ? isLight ? 'bg-[#0A2618] text-[#FAF7F2] border-[#0A2618]' : 'bg-[#FAF7F2] text-[#061A12] border-[#FAF7F2]'
+                  : isLight ? 'border-[#DDD3C1] bg-[#EFE9DC]/60 hover:bg-[#F5F0E6]' : 'border-[#194E36] bg-[#0D2E20] hover:bg-[#123826]'
+              }`}
+            >
+              <Minimize2 className="w-4 h-4 opacity-90 shrink-0" />
+              <div>
+                <div className="font-semibold">MB to KB</div>
+                <div className="text-[10px] opacity-80">Low-KB Compressor</div>
+              </div>
+            </button>
+
+            <button
+              onClick={() => {
                 onSelectTool('vayun-convert');
                 onSelectCategory('convert');
                 setIsMobileMenuOpen(false);
@@ -372,7 +453,7 @@ export const Header: React.FC<HeaderProps> = ({
               <ArrowLeftRight className="w-4 h-4 opacity-80 shrink-0" />
               <div>
                 <div className="font-semibold">Convert Hub</div>
-                <div className="text-[10px] opacity-70">12 Converters</div>
+                <div className="text-[10px] opacity-70">13 Converters</div>
               </div>
             </button>
 

@@ -1,4 +1,5 @@
-import { PDFDocument, rgb } from 'pdf-lib';
+import { PDFDocument } from 'pdf-lib';
+import { compressPdfToTargetKb } from './kbCompressor';
 
 export interface PdfFileItem {
   id: string;
@@ -118,6 +119,23 @@ export async function compressPdf(
   level: 'low' | 'recommended' | 'extreme'
 ): Promise<{ compressedBytes: Uint8Array; originalSize: number; compressedSize: number; savedPercent: number }> {
   const originalSize = file.size;
+
+  if (level === 'extreme' || level === 'recommended') {
+    const targetKb = Math.max(
+      25,
+      Math.round((originalSize / 1024) * (level === 'extreme' ? 0.22 : 0.48))
+    );
+    const res = await compressPdfToTargetKb(file, targetKb);
+    const buf = await res.blob.arrayBuffer();
+    const compressedBytes = new Uint8Array(buf);
+    return {
+      compressedBytes,
+      originalSize,
+      compressedSize: res.compressedSize,
+      savedPercent: res.savedPercent
+    };
+  }
+
   const arrayBuffer = await file.arrayBuffer();
   const doc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
 
@@ -134,7 +152,7 @@ export async function compressPdf(
     useObjectStreams: true,
     addDefaultPage: false,
     updateFieldAppearances: false,
-    objectsPerTick: level === 'extreme' ? 100 : 50
+    objectsPerTick: 50
   });
 
   const compressedSize = compressedBytes.length;

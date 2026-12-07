@@ -1,6 +1,19 @@
 import { ToolMeta } from '../types';
 
 export const TOOLS: ToolMeta[] = [
+  // Featured Low-KB Compressor & PDF Tools (Upper visibility)
+  {
+    id: 'mb-to-kb',
+    name: 'MB to KB Compressor',
+    tagline: 'Compress large MB photos, PDFs & files down to 20KB–500KB',
+    category: 'pdf',
+    categoryName: 'PDF Suite',
+    icon: 'Minimize2',
+    description: 'Convert and compress large MB images, scanned PDFs, PNGs, and data files down to exact low-KB limits (20KB, 50KB, 100KB, 500KB) or bundle into a ZIP in browser RAM.',
+    seoSlug: 'mb-to-kb-compressor',
+    popular: true,
+    keywords: ['mb to kb', 'kb compressor', 'low kb', 'reduce image size', 'compress image', '50kb', '20kb', '100kb', 'passport photo', 'signature', 'pdf', 'zip', 'gzip']
+  },
   // Vayun Convert – Developer Converter Hub (PRD)
   {
     id: 'vayun-convert',
@@ -305,22 +318,10 @@ export const TOOLS: ToolMeta[] = [
     category: 'pdf',
     categoryName: 'PDF Suite',
     icon: 'FileArchive',
-    description: 'Compress heavy PDFs by removing redundant metadata, optimizing dictionaries, and cleaning object streams.',
+    description: 'Compress heavy PDFs by removing redundant metadata, optimizing dictionaries, packing embedded images, and cleaning object streams.',
     seoSlug: 'compress-pdf',
     popular: true,
     keywords: ['compress', 'shrink', 'reduce', 'pdf', 'size', 'optimize', 'lighten', 'mb', 'kb']
-  },
-  {
-    id: 'mb-to-kb',
-    name: 'MB to KB Compressor',
-    tagline: 'Shrink MB images & scans down to 20KB, 50KB or 100KB',
-    category: 'pdf',
-    categoryName: 'PDF Suite',
-    icon: 'Minimize2',
-    description: 'Target exact low-KB file limits (10KB, 20KB, 50KB, 100KB, 200KB) for JPG, PNG, and WebP uploads or export as a low-KB PDF in browser RAM.',
-    seoSlug: 'mb-to-kb-compressor',
-    popular: true,
-    keywords: ['mb to kb', 'kb compressor', 'low kb', 'reduce image size', 'compress image', '50kb', '20kb', '100kb', 'passport photo', 'signature', 'pdf']
   },
   {
     id: 'image-to-pdf',

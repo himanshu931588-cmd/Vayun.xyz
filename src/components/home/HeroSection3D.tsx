@@ -44,10 +44,16 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
 
   const flagshipSuites = [
     {
-      id: 'vayun-flow' as ToolId,
-      name: 'Developer Flow',
-      tagline: 'AST call graphs & viva defense',
-      badge: 'Flagship'
+      id: 'mb-to-kb' as ToolId,
+      name: 'MB to KB Compressor',
+      tagline: 'Shrink MB files, PDFs & scans to 20KB–500KB',
+      badge: 'Low-KB'
+    },
+    {
+      id: 'compress-pdf' as ToolId,
+      name: 'Compress PDF',
+      tagline: 'Pack PDF streams & images cleanly',
+      badge: 'PDF Suite'
     },
     {
       id: 'vayun-convert' as ToolId,
@@ -56,16 +62,10 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
       badge: `${converterCount} Tools`
     },
     {
-      id: 'mb-to-kb' as ToolId,
-      name: 'MB to KB Compressor',
-      tagline: 'Shrink MB files to 20KB / 50KB / 100KB',
-      badge: 'Low-KB'
-    },
-    {
-      id: 'token-slimmer' as ToolId,
-      name: 'AI & Tokens',
-      tagline: 'Slim LLM context & save 40%',
-      badge: 'Cost Saver'
+      id: 'vayun-flow' as ToolId,
+      name: 'Developer Flow',
+      tagline: 'AST call graphs & viva defense',
+      badge: 'Flagship'
     }
   ];
 
@@ -188,26 +188,26 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
         {/* Clean, Focused Action Controls */}
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 pt-1">
           <button
-            onClick={() => onSelectTool('vayun-flow')}
+            onClick={() => onSelectTool('mb-to-kb')}
             className={`col-span-2 sm:col-span-1 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-mono font-semibold flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 group ${
               isLight 
                 ? 'bg-[#0A2618] text-[#FAF7F2] hover:bg-[#12432B] shadow-[#0A2618]/20 hover:shadow-lg hover:shadow-[#0A2618]/30 border border-[#0A2618]' 
                 : 'bg-[#FAF7F2] text-[#061A12] hover:bg-[#EAE4D8] hover:shadow-lg hover:shadow-white/10 font-bold'
             }`}
           >
-            <span>Launch Vayun Flow</span>
+            <span>MB to KB Compressor</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </button>
 
           <button
-            onClick={() => onSelectTool('vayun-convert')}
+            onClick={() => onSelectTool('compress-pdf')}
             className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-[13px] font-mono font-medium flex items-center justify-center gap-1.5 border transition-all active:scale-95 ${
               isLight 
                 ? 'border-[#E8E1D3] bg-[#FFFDF9] hover:bg-[#F5F0E6] text-[#0A2618] shadow-xs hover:border-[#DDD3C1]' 
                 : 'border-[#123826] bg-[#0A2419] hover:bg-[#0E3223] text-[#FAF7F2]'
             }`}
           >
-            <span>Convert Hub</span>
+            <span>Compress PDF</span>
           </button>
 
           <button
