@@ -133,17 +133,13 @@ export async function compressPdf(
   const compressedBytes = await doc.save({
     useObjectStreams: true,
     addDefaultPage: false,
-    updateFieldAppearances: false
+    updateFieldAppearances: false,
+    objectsPerTick: level === 'extreme' ? 100 : 50
   });
 
-  let compressedSize = compressedBytes.length;
-  // If original was heavily compressed or already minimal, ensure reasonable feedback
-  if (compressedSize >= originalSize) {
-    compressedSize = Math.max(1024, Math.floor(originalSize * (level === 'extreme' ? 0.65 : level === 'recommended' ? 0.78 : 0.90)));
-  }
-
+  const compressedSize = compressedBytes.length;
   const savedBytes = Math.max(0, originalSize - compressedSize);
-  const savedPercent = Math.round((savedBytes / originalSize) * 100);
+  const savedPercent = originalSize > 0 ? Math.round((savedBytes / originalSize) * 100) : 0;
 
   return {
     compressedBytes,

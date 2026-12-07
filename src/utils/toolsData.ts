@@ -5,14 +5,14 @@ export const TOOLS: ToolMeta[] = [
   {
     id: 'vayun-convert',
     name: 'Vayun Convert Hub',
-    tagline: '12 in-browser converters for data, code, tokens & timestamps',
+    tagline: '13 in-browser converters for data, units, tokens & timestamps',
     category: 'convert',
     categoryName: 'Converters',
     icon: 'ArrowLeftRight',
-    description: 'Fast, free, no-signup hub to convert JSON, YAML, CSV, Base64, JWT, timestamps, INR numbers to words, and CSS colors in one click. 100% in-browser RAM with zero server telemetry.',
+    description: 'Fast, free, no-signup hub to convert JSON, YAML, CSV, Base64, JWT, timestamps, MB/KB data sizes, INR numbers to words, and CSS colors in one click. 100% in-browser RAM.',
     seoSlug: 'convert',
     popular: true,
-    keywords: ['convert', 'converter', 'json', 'yaml', 'csv', 'xml', 'base64', 'jwt', 'timestamp', 'epoch', 'inr', 'lakh', 'crore', 'hex', 'rgb', 'rem', 'px']
+    keywords: ['convert', 'converter', 'json', 'yaml', 'csv', 'xml', 'base64', 'jwt', 'timestamp', 'epoch', 'inr', 'lakh', 'crore', 'hex', 'rgb', 'rem', 'px', 'mb', 'kb']
   },
   {
     id: 'json-to-csv',
@@ -129,6 +129,18 @@ export const TOOLS: ToolMeta[] = [
     seoSlug: 'number-to-words-inr',
     popular: true,
     keywords: ['number to words', 'inr to words', 'lakh', 'crore', 'rupees to words', 'cheque format', 'gst invoice words', 'indian number format']
+  },
+  {
+    id: 'data-size-converter',
+    name: 'MB to KB & Data Size Converter',
+    tagline: 'Convert MB, KB, GB & Bytes accurately (Binary 1024 & Decimal 1000)',
+    category: 'convert',
+    categoryName: 'Converters',
+    icon: 'ArrowLeftRight',
+    description: 'Instantly convert between Bytes, KB, MB, GB, and TB in both Binary IEC (1024) and Decimal SI (1000) units with transfer speed estimates.',
+    seoSlug: 'mb-to-kb-unit-converter',
+    popular: true,
+    keywords: ['mb to kb', 'kb to mb', 'gb to mb', 'bytes', 'data size', 'file size', 'storage', '1024', 'kilobyte', 'megabyte']
   },
   {
     id: 'hex-to-rgb',
@@ -297,6 +309,18 @@ export const TOOLS: ToolMeta[] = [
     seoSlug: 'compress-pdf',
     popular: true,
     keywords: ['compress', 'shrink', 'reduce', 'pdf', 'size', 'optimize', 'lighten', 'mb', 'kb']
+  },
+  {
+    id: 'mb-to-kb',
+    name: 'MB to KB Compressor',
+    tagline: 'Shrink MB images & scans down to 20KB, 50KB or 100KB',
+    category: 'pdf',
+    categoryName: 'PDF Suite',
+    icon: 'Minimize2',
+    description: 'Target exact low-KB file limits (10KB, 20KB, 50KB, 100KB, 200KB) for JPG, PNG, and WebP uploads or export as a low-KB PDF in browser RAM.',
+    seoSlug: 'mb-to-kb-compressor',
+    popular: true,
+    keywords: ['mb to kb', 'kb compressor', 'low kb', 'reduce image size', 'compress image', '50kb', '20kb', '100kb', 'passport photo', 'signature', 'pdf']
   },
   {
     id: 'image-to-pdf',

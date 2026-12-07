@@ -748,3 +748,117 @@ export function convertPxToRem(
     };
   }
 }
+
+// ==========================================
+// 13. Data Size Converter (MB to KB, GB, Bytes)
+// ==========================================
+export type DataSizeUnit = 'B' | 'KB' | 'MB' | 'GB' | 'TB';
+
+export interface DataSizeData {
+  bytesBinary: number;
+  bytesDecimal: number;
+  sourceValue: number;
+  sourceUnit: DataSizeUnit;
+  binary: { b: number; kib: number; mib: number; gib: number; tib: number };
+  decimal: { b: number; kb: number; mb: number; gb: number; tb: number };
+}
+
+export function convertDataSize(
+  input: string | number,
+  defaultUnit: DataSizeUnit = 'MB'
+): { output: string; data?: DataSizeData; error?: string } {
+  const raw = String(input).trim();
+  if (!raw) {
+    return { output: '', error: 'Please enter a file size (e.g. 5 MB, 512 KB, 1.5 GB, or 2048).' };
+  }
+
+  const match = raw.match(/^([\d.,_]+)\s*([a-zA-Z]*)$/);
+  if (!match) {
+    return { output: '', error: 'Invalid size format. Examples: "5 MB", "250 KB", "1.5 GB", or "5".' };
+  }
+
+  const num = parseFloat(match[1].replace(/[,_]/g, ''));
+  if (isNaN(num) || num < 0) {
+    return { output: '', error: 'Size must be a valid non-negative number.' };
+  }
+
+  const unitToken = match[2].toUpperCase();
+  let unit: DataSizeUnit = defaultUnit;
+  if (unitToken === 'B' || unitToken === 'BYTE' || unitToken === 'BYTES') unit = 'B';
+  else if (unitToken === 'KB' || unitToken === 'KIB' || unitToken === 'K') unit = 'KB';
+  else if (unitToken === 'MB' || unitToken === 'MIB' || unitToken === 'M') unit = 'MB';
+  else if (unitToken === 'GB' || unitToken === 'GIB' || unitToken === 'G') unit = 'GB';
+  else if (unitToken === 'TB' || unitToken === 'TIB' || unitToken === 'T') unit = 'TB';
+  else if (unitToken !== '') {
+    return { output: '', error: `Unknown storage unit "${unitToken}". Use B, KB, MB, GB, or TB.` };
+  }
+
+  const binMult: Record<DataSizeUnit, number> = {
+    B: 1,
+    KB: 1024,
+    MB: 1024 ** 2,
+    GB: 1024 ** 3,
+    TB: 1024 ** 4
+  };
+  const decMult: Record<DataSizeUnit, number> = {
+    B: 1,
+    KB: 1000,
+    MB: 1000 ** 2,
+    GB: 1000 ** 3,
+    TB: 1000 ** 4
+  };
+
+  const bytesBinary = num * binMult[unit];
+  const bytesDecimal = num * decMult[unit];
+
+  const fmt = (v: number) =>
+    v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : Number(v.toFixed(6)).toString();
+
+  const binary = {
+    b: bytesBinary,
+    kib: bytesBinary / 1024,
+    mib: bytesBinary / 1024 ** 2,
+    gib: bytesBinary / 1024 ** 3,
+    tib: bytesBinary / 1024 ** 4
+  };
+
+  const decimal = {
+    b: bytesDecimal,
+    kb: bytesDecimal / 1000,
+    mb: bytesDecimal / 1000 ** 2,
+    gb: bytesDecimal / 1000 ** 3,
+    tb: bytesDecimal / 1000 ** 4
+  };
+
+  const output = [
+    `Input: ${num} ${unit}`,
+    ``,
+    `── Binary (IEC / Windows / RAM: 1 MB = 1,024 KB) ──`,
+    `KB (KiB):  ${fmt(binary.kib)} KB`,
+    `MB (MiB):  ${fmt(binary.mib)} MB`,
+    `GB (GiB):  ${fmt(binary.gib)} GB`,
+    `Bytes:     ${Math.round(binary.b).toLocaleString('en-US')} B`,
+    ``,
+    `── Decimal (SI / macOS / Disks: 1 MB = 1,000 KB) ──`,
+    `KB:        ${fmt(decimal.kb)} KB`,
+    `MB:        ${fmt(decimal.mb)} MB`,
+    `GB:        ${fmt(decimal.gb)} GB`,
+    `Bytes:     ${Math.round(decimal.b).toLocaleString('en-US')} B`,
+    ``,
+    `── Transfer Time Estimate ──`,
+    `10 Mbps:   ${((bytesDecimal * 8) / 10e6).toFixed(2)} sec`,
+    `100 Mbps:  ${((bytesDecimal * 8) / 100e6).toFixed(3)} sec`
+  ].join('\n');
+
+  return {
+    output,
+    data: {
+      bytesBinary,
+      bytesDecimal,
+      sourceValue: num,
+      sourceUnit: unit,
+      binary,
+      decimal
+    }
+  };
+}

@@ -68,7 +68,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const isLight = theme === 'light';
 
   const getToolIcon = (iconName: string) => {
-    const props = { className: `w-3.5 h-3.5 shrink-0 stroke-[1.75] ${isLight ? 'text-blue-600' : 'text-white'}` };
+    const props = { className: `w-3.5 h-3.5 shrink-0 stroke-[1.75] ${isLight ? 'text-[#0A2618]' : 'text-[#6EE7B7]'}` };
     switch (iconName) {
       case 'Network': return <Network {...props} />;
       case 'ShieldCheck': return <ShieldCheck {...props} />;
@@ -158,14 +158,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       />
 
       {/* Palette Container */}
-      <div className={`relative w-full max-w-xl rounded-lg border shadow-2xl overflow-hidden transition-all z-10 ${
-        isLight ? 'bg-white border-neutral-300' : 'bg-neutral-950 border-neutral-800'
+      <div className={`relative w-full max-w-xl rounded-2xl border shadow-2xl overflow-hidden transition-all z-10 ${
+        isLight ? 'bg-[#FFFDF9] border-[#E8E1D3]' : 'bg-[#061A12] border-[#194E36]'
       }`}>
         {/* Search Input Bar */}
         <div className={`flex items-center px-4 border-b ${
-          isLight ? 'border-neutral-200 bg-neutral-50/50' : 'border-neutral-800 bg-black/40'
+          isLight ? 'border-[#E8E1D3] bg-[#FAF7F2]' : 'border-[#123826] bg-[#04120C]'
         }`}>
-          <Search className={`w-4 h-4 mr-3 shrink-0 ${isLight ? 'text-neutral-400' : 'text-neutral-500'}`} />
+          <Search className={`w-4 h-4 mr-3 shrink-0 ${isLight ? 'text-[#5E7A6B]' : 'text-[#8AA898]'}`} />
           <input
             ref={inputRef}
             type="text"
@@ -174,9 +174,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Type a tool name, viva, flow, pdf, or token task..."
+            placeholder="Type a tool name, mb to kb, viva, flow, pdf, or token task..."
             className={`w-full py-3.5 text-xs bg-transparent focus:outline-hidden ${
-              isLight ? 'text-black placeholder-neutral-400' : 'text-white placeholder-neutral-500'
+              isLight ? 'text-[#0A2618] placeholder-[#718E7E]' : 'text-[#FAF7F2] placeholder-[#5A7A6A]'
             }`}
           />
           <button 
@@ -294,15 +294,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-md cursor-pointer transition-colors text-xs ${
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-colors text-xs ${
                     isSelected
-                      ? isLight ? 'bg-neutral-100 text-black' : 'bg-neutral-900 text-white'
-                      : isLight ? 'text-neutral-600 hover:bg-neutral-50' : 'text-neutral-400 hover:bg-neutral-900/50'
+                      ? isLight ? 'bg-[#EFE9DC] text-[#0A2618]' : 'bg-[#0D2E20] text-[#FAF7F2]'
+                      : isLight ? 'text-[#3B5445] hover:bg-[#FAF7F2]' : 'text-[#8AA898] hover:bg-[#0A2419]/60'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className={`p-1.5 rounded border shrink-0 ${
-                      isLight ? 'border-neutral-200 bg-white' : 'border-neutral-800 bg-neutral-950'
+                    <div className={`p-1.5 rounded-lg border shrink-0 ${
+                      isLight ? 'border-[#E8E1D3] bg-[#FFFDF9]' : 'border-[#123826] bg-[#0A2419]'
                     }`}>
                       {getToolIcon(tool.icon)}
                     </div>
@@ -310,21 +310,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       <div className="flex items-center gap-2">
                         <span className={`font-medium truncate ${
                           isSelected 
-                            ? isLight ? 'text-black' : 'text-white'
-                            : isLight ? 'text-neutral-800' : 'text-neutral-200'
+                            ? isLight ? 'text-[#0A2618]' : 'text-[#FAF7F2]'
+                            : isLight ? 'text-[#0A2618]' : 'text-[#E8F3ED]'
                         }`}>
                           {tool.name}
                         </span>
-                        <span className={`text-[9px] font-mono uppercase px-1 rounded ${
-                          tool.category === 'developer'
-                            ? 'bg-neutral-200 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-300'
-                            : isLight ? 'bg-neutral-100 text-neutral-600' : 'bg-neutral-800 text-neutral-400'
+                        <span className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded ${
+                          isLight ? 'bg-[#EFE9DC] text-[#2D4A39]' : 'bg-[#0A2419] text-[#6EE7B7]'
                         }`}>
                           {tool.categoryName}
                         </span>
                       </div>
                       <div className={`text-[11px] truncate mt-0.5 ${
-                        isLight ? 'text-neutral-500' : 'text-neutral-400'
+                        isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'
                       }`}>
                         {tool.tagline}
                       </div>
@@ -347,7 +345,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         {/* Footer Hints */}
         <div className={`px-4 py-2 border-t text-[11px] font-mono flex items-center justify-between ${
-          isLight ? 'bg-neutral-50 border-neutral-200 text-neutral-500' : 'bg-black/60 border-neutral-800 text-neutral-400'
+          isLight ? 'bg-[#FAF7F2] border-[#E8E1D3] text-[#3B5445]' : 'bg-[#04120C] border-[#123826] text-[#8AA898]'
         }`}>
           <div className="flex items-center gap-3">
             <span>↑↓ Navigate</span>

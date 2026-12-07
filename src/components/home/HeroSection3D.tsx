@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { 
   ArrowRight, 
-  ArrowDown,
-  Sparkles,
-  Search
+  ArrowDown
 } from 'lucide-react';
 import { ToolId } from '../../types';
+import { TOOLS } from '../../utils/toolsData';
+import { CONVERTERS_REGISTRY } from '../../utils/converters/converterMetadata';
 
 interface HeroSection3DProps {
   theme: 'dark' | 'light';
@@ -40,6 +40,8 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
     }
   };
 
+  const converterCount = Object.keys(CONVERTERS_REGISTRY).length;
+
   const flagshipSuites = [
     {
       id: 'vayun-flow' as ToolId,
@@ -50,14 +52,14 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
     {
       id: 'vayun-convert' as ToolId,
       name: 'Vayun Convert',
-      tagline: '12 client-side format converters',
-      badge: '12 Tools'
+      tagline: `${converterCount} client-side format & unit converters`,
+      badge: `${converterCount} Tools`
     },
     {
-      id: 'merge-pdf' as ToolId,
-      name: 'PDF & Documents',
-      tagline: 'Merge, split & vector compress',
-      badge: 'Client-side'
+      id: 'mb-to-kb' as ToolId,
+      name: 'MB to KB Compressor',
+      tagline: 'Shrink MB files to 20KB / 50KB / 100KB',
+      badge: 'Low-KB'
     },
     {
       id: 'token-slimmer' as ToolId,
@@ -216,7 +218,7 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
                 : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
             }`}
           >
-            <span>All 22 Tools</span>
+            <span>All {TOOLS.length} Tools</span>
             <ArrowDown className="w-3.5 h-3.5 opacity-70" />
           </button>
         </div>

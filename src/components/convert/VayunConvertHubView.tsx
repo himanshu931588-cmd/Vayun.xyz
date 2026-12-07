@@ -49,8 +49,8 @@ export const VayunConvertHubView: React.FC<VayunConvertHubViewProps> = ({
     },
     {
       name: 'Time & Numbers',
-      description: 'Epoch timestamp to IST/UTC, and INR currency amount to words (Lakh/Crore)',
-      badge: '2 Tools',
+      description: 'Epoch timestamp to IST/UTC, INR currency to words, and MB ↔ KB data size conversion',
+      badge: '3 Tools',
       items: filteredConverters.filter(c => c.group === 'Time & Numbers')
     },
     {
@@ -85,7 +85,7 @@ export const VayunConvertHubView: React.FC<VayunConvertHubViewProps> = ({
               Developer Converters
             </h1>
             <p className={`text-xs mt-0.5 font-mono ${isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'}`}>
-              12 Client-side converters • 100% in-browser RAM
+              {converters.length} Client-side converters • 100% in-browser RAM
             </p>
           </div>
         </div>

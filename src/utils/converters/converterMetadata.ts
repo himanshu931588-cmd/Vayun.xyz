@@ -513,5 +513,38 @@ features:
       }
     ],
     relatedToolIds: ['hex-to-rgb']
+  },
+
+  'data-size-converter': {
+    id: 'data-size-converter',
+    name: 'MB to KB & Data Size Converter',
+    group: 'Time & Numbers',
+    tagline: 'Convert MB, KB, GB, and Bytes in both Binary (1024) and Decimal (1000)',
+    inputLabel: 'File Size (e.g. 5 MB, 250 KB, 1.5 GB)',
+    outputLabel: 'Converted Storage Units (Binary & Decimal)',
+    inputPlaceholder: 'Enter size like "5 MB", "512 KB", or a number...',
+    outputPlaceholder: 'Converted KB, MB, GB, and byte totals will appear here...',
+    defaultSample: '5 MB',
+    downloadFilename: 'data-size-conversion.txt',
+    downloadMimeType: 'text/plain;charset=utf-8;',
+    isReversible: false,
+    explanation: 'Converts file and memory sizes across Bytes, KB, MB, GB, and TB using both Binary (1 MB = 1,024 KB used by Windows and RAM) and Decimal (1 MB = 1,000 KB used by macOS and storage drives).',
+    workedExample: {
+      title: 'Converting 5 MB to KB (Binary vs Decimal)',
+      input: '5 MB',
+      output: 'Binary (1024): 5,120 KB\nDecimal (1000): 5,000 KB\nBytes (Binary): 5,242,880 B',
+      notes: 'You can type any unit inline (5 MB, 200 KB, 1.5 GB) or choose the default unit toggle.'
+    },
+    faqs: [
+      {
+        question: 'How many KB are in 1 MB?',
+        answer: 'In binary (IEC / Windows / RAM), 1 MB equals 1,024 KB. In decimal (SI / macOS / SSD manufacturers), 1 MB equals 1,000 KB. Vayun shows both simultaneously.'
+      },
+      {
+        question: 'Need to shrink an actual file from MB to low KB?',
+        answer: 'Use our MB to KB Compressor tool in the PDF & Media Suite to compress real JPG, PNG, or WebP files down to 20 KB, 50 KB, or 100 KB in browser RAM.'
+      }
+    ],
+    relatedToolIds: ['number-to-words-inr', 'unix-timestamp', 'px-to-rem']
   }
 };

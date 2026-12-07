@@ -30,6 +30,7 @@ import { ConverterTemplate } from './components/convert/ConverterTemplate';
 import { MergePdfView } from './components/pdf/MergePdfView';
 import { SplitPdfView } from './components/pdf/SplitPdfView';
 import { CompressPdfView } from './components/pdf/CompressPdfView';
+import { MbToKbView } from './components/pdf/MbToKbView';
 import { ImageToPdfView } from './components/pdf/ImageToPdfView';
 import { ResumeBuilderView } from './components/resume/ResumeBuilderView';
 
@@ -106,11 +107,14 @@ export function App() {
           [
             'json-to-csv', 'csv-to-json', 'json-to-yaml', 'yaml-to-json', 'json-to-xml',
             'base64-converter', 'url-converter', 'jwt-decoder',
-            'unix-timestamp', 'number-to-words-inr', 'hex-to-rgb', 'px-to-rem'
+            'unix-timestamp', 'number-to-words-inr', 'data-size-converter', 'hex-to-rgb', 'px-to-rem'
           ].includes(rawRoute as any)
         ) {
           setCurrentTool(rawRoute as ToolId);
           setSelectedCategory('convert');
+        } else if (rawRoute === 'mb-to-kb') {
+          setCurrentTool('mb-to-kb');
+          setSelectedCategory('pdf');
         }
       }
     };
@@ -330,7 +334,7 @@ export function App() {
         {[
           'json-to-csv', 'csv-to-json', 'json-to-yaml', 'yaml-to-json', 'json-to-xml',
           'base64-converter', 'url-converter', 'jwt-decoder',
-          'unix-timestamp', 'number-to-words-inr', 'hex-to-rgb', 'px-to-rem'
+          'unix-timestamp', 'number-to-words-inr', 'data-size-converter', 'hex-to-rgb', 'px-to-rem'
         ].includes(currentTool) && (
           <ConverterTemplate
             toolId={currentTool}
@@ -358,6 +362,15 @@ export function App() {
         {currentTool === 'compress-pdf' && (
           <CompressPdfView
             onBack={() => handleSelectTool('home')}
+            onNavigateToTool={handleSelectTool}
+            theme={theme}
+          />
+        )}
+
+        {currentTool === 'mb-to-kb' && (
+          <MbToKbView
+            onBack={() => handleSelectTool('home')}
+            onNavigateToTool={handleSelectTool}
             theme={theme}
           />
         )}

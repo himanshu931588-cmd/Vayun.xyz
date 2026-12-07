@@ -72,6 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
     currentTool === 'jwt-decoder' ||
     currentTool === 'unix-timestamp' ||
     currentTool === 'number-to-words-inr' ||
+    currentTool === 'data-size-converter' ||
     currentTool === 'hex-to-rgb' ||
     currentTool === 'px-to-rem';
 
@@ -90,6 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
     currentTool === 'merge-pdf' || 
     currentTool === 'split-pdf' || 
     currentTool === 'compress-pdf' || 
+    currentTool === 'mb-to-kb' || 
     currentTool === 'image-to-pdf' || 
     currentTool === 'resume-builder';
 

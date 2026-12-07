@@ -36,10 +36,13 @@ import {
   convertNumberToWordsInr,
   convertHexToRgbHsl,
   convertPxToRem,
+  convertDataSize,
   JwtDecodedData,
   TimestampData,
   ColorData,
-  PxRemData
+  PxRemData,
+  DataSizeUnit,
+  DataSizeData
 } from '../../utils/converters';
 
 interface ConverterTemplateProps {
@@ -73,6 +76,7 @@ export const ConverterTemplate: React.FC<ConverterTemplateProps> = ({
   const [urlComponentOnly, setUrlComponentOnly] = useState<boolean>(true);
   const [base64UrlSafe, setBase64UrlSafe] = useState<boolean>(false);
   const [xmlRootTag, setXmlRootTag] = useState<string>('root');
+  const [dataSizeUnit, setDataSizeUnit] = useState<DataSizeUnit>('MB');
 
   // Rich metadata outputs
   const [jwtData, setJwtData] = useState<JwtDecodedData | null>(null);
@@ -80,6 +84,7 @@ export const ConverterTemplate: React.FC<ConverterTemplateProps> = ({
   const [timestampData, setTimestampData] = useState<TimestampData | null>(null);
   const [formattedInr, setFormattedInr] = useState<string>('');
   const [pxRemData, setPxRemData] = useState<PxRemData | null>(null);
+  const [dataSizeData, setDataSizeData] = useState<DataSizeData | null>(null);
 
   // Maximum input size: 5MB
   const MAX_INPUT_BYTES = 5 * 1024 * 1024;
@@ -208,6 +213,13 @@ export const ConverterTemplate: React.FC<ConverterTemplateProps> = ({
         setPxRemData(res.data || null);
         break;
       }
+      case 'data-size-converter': {
+        const res = convertDataSize(val, dataSizeUnit);
+        if (res.error) setError(res.error);
+        setOutput(res.output);
+        setDataSizeData(res.data || null);
+        break;
+      }
       default:
         setOutput(val);
     }
@@ -219,7 +231,8 @@ export const ConverterTemplate: React.FC<ConverterTemplateProps> = ({
     base64UrlSafe, 
     urlMode, 
     urlComponentOnly, 
-    xmlRootTag, 
+    xmlRootTag,
+    dataSizeUnit,
     MAX_INPUT_BYTES
   ]);
 
@@ -492,6 +505,41 @@ export const ConverterTemplate: React.FC<ConverterTemplateProps> = ({
                 />
               </div>
             )}
+
+            {/* Data Size Default Unit Selector */}
+            {toolId === 'data-size-converter' && (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className={`p-1 rounded-xl border flex items-center gap-1 ${
+                  isLight ? 'bg-[#EFE9DC] border-[#DDD3C1]' : 'bg-[#04120C] border-[#123826]'
+                }`}>
+                  {(['B', 'KB', 'MB', 'GB'] as DataSizeUnit[]).map((u) => (
+                    <button
+                      key={u}
+                      onClick={() => {
+                        setDataSizeUnit(u);
+                        const num = input.replace(/[^\d.]/g, '') || '5';
+                        setInput(`${num} ${u}`);
+                      }}
+                      className={`px-2.5 py-1 rounded-lg transition-all ${
+                        dataSizeUnit === u
+                          ? isLight ? 'bg-[#FFFDF9] text-[#0A2618] font-semibold shadow-xs' : 'bg-[#0D2E20] text-[#FAF7F2] font-semibold border border-[#194E36]'
+                          : isLight ? 'text-[#3B5445] hover:text-[#0A2618]' : 'text-[#8AA898] hover:text-white'
+                      }`}
+                    >
+                      {u}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={() => onNavigateToTool('mb-to-kb')}
+                  className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-all ${
+                    isLight ? 'border-[#DDD3C1] bg-[#FFFDF9] hover:bg-[#EFE9DC] text-[#0A2618]' : 'border-[#194E36] bg-[#0D2E20] hover:bg-[#123826] text-[#6EE7B7]'
+                  }`}
+                >
+                  Compress Real Files (MB → KB) →
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Quick Action Helpers */}
@@ -744,6 +792,27 @@ export const ConverterTemplate: React.FC<ConverterTemplateProps> = ({
               }`}>
                 <span>Formatted Currency:</span>
                 <span className="text-sm font-bold">{formattedInr}</span>
+              </div>
+            )}
+
+            {/* 4. Data Size Quick Summary Card */}
+            {toolId === 'data-size-converter' && dataSizeData && (
+              <div className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs font-mono ${
+                isLight ? 'border-[#DDD3C1] bg-[#EFE9DC] text-[#0A2618]' : 'border-[#194E36] bg-[#0D2E20] text-[#E8F3ED]'
+              }`}>
+                <div>
+                  <span className="opacity-80">Binary:</span>{' '}
+                  <strong>{dataSizeData.binary.kib.toLocaleString('en-US', { maximumFractionDigits: 2 })} KB</strong>
+                  <span className="mx-2 opacity-40">•</span>
+                  <span className="opacity-80">Decimal:</span>{' '}
+                  <strong>{dataSizeData.decimal.kb.toLocaleString('en-US', { maximumFractionDigits: 2 })} KB</strong>
+                </div>
+                <button
+                  onClick={() => onNavigateToTool('mb-to-kb')}
+                  className="underline font-semibold text-emerald-700 dark:text-[#6EE7B7]"
+                >
+                  Open File Compressor
+                </button>
               </div>
             )}
 

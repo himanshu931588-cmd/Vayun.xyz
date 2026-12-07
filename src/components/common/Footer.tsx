@@ -169,6 +169,11 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
               </li>
               <li>
+                <button onClick={() => onSelectTool('mb-to-kb')} className={`transition-colors flex items-center gap-1.5 font-medium ${isLight ? 'text-[#12432B] hover:text-[#0A2618]' : 'text-[#6EE7B7] hover:text-white'}`}>
+                  MB to KB Compressor
+                </button>
+              </li>
+              <li>
                 <button onClick={() => onSelectTool('image-to-pdf')} className={`transition-colors flex items-center gap-1.5 ${isLight ? 'hover:text-[#0A2618]' : 'hover:text-[#FAF7F2]'}`}>
                   Image to PDF
                 </button>
@@ -245,7 +250,12 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2 text-xs">
               <li>
                 <button onClick={() => onSelectTool('vayun-convert')} className={`transition-colors flex items-center gap-1.5 font-medium ${isLight ? 'text-[#12432B] hover:text-[#0A2618]' : 'text-[#6EE7B7] hover:text-white'}`}>
-                  Convert Hub (12)
+                  Convert Hub (13)
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onSelectTool('data-size-converter')} className={`transition-colors flex items-center gap-1.5 ${isLight ? 'hover:text-[#0A2618]' : 'hover:text-[#FAF7F2]'}`}>
+                  MB to KB Calculator
                 </button>
               </li>
               <li>
