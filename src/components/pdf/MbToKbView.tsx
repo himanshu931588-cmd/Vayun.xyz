@@ -188,7 +188,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
       : 0;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6 animate-fade-in">
+    <div className="max-w-5xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-5 sm:space-y-6 animate-fade-in">
       {/* Top Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
@@ -284,7 +284,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
           </div>
 
           {/* Preset Pills */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {TARGET_PRESETS.map((p) => {
               const active = targetKb === p.kb;
               return (
@@ -457,7 +457,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
           setIsDragging(false);
           addFiles(e.dataTransfer.files);
         }}
-        className={`border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center cursor-pointer transition-all text-center ${
+        className={`border-2 border-dashed rounded-2xl p-6 sm:p-10 flex flex-col items-center justify-center cursor-pointer transition-all text-center ${
           isDragging
             ? 'border-emerald-500 bg-emerald-500/5 scale-[1.01]'
             : isLight
@@ -552,7 +552,7 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                   <a
                     href={item.result.url}
                     download={item.result.fileName}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-mono font-semibold flex items-center gap-1.5 transition-all ${
+                    className={`flex-1 sm:flex-initial justify-center px-3.5 py-2.5 sm:py-2 rounded-xl text-xs font-mono font-semibold flex items-center gap-1.5 transition-all ${
                       isLight
                         ? 'bg-[#0A2618] text-[#FAF7F2] hover:bg-[#12432B]'
                         : 'bg-[#FAF7F2] text-[#061A12] hover:bg-[#EAE4D8]'

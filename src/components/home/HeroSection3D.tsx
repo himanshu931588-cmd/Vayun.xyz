@@ -78,7 +78,7 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
         setIsHovering(false);
         setMouse({ x: 50, y: 50 });
       }}
-      className={`relative rounded-3xl border overflow-hidden transition-all duration-300 ${
+      className={`relative rounded-2xl sm:rounded-3xl border overflow-hidden transition-all duration-300 ${
         isLight
           ? 'bg-[#FFFDF9]/95 border-[#E8E1D3] shadow-[0_20px_50px_rgba(10,38,24,0.03)] backdrop-blur-md'
           : 'bg-gradient-to-b from-[#0A2419] via-[#061A12] to-[#04120C] border-[#133A27] shadow-2xl shadow-black/80'
@@ -109,17 +109,17 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
       />
 
       {/* Hero Content: Balanced, Authoritative, Minimal */}
-      <div className="relative z-10 p-6 sm:p-10 lg:p-12 space-y-8">
+      <div className="relative z-10 p-4 sm:p-10 lg:p-12 space-y-5 sm:space-y-8">
         
         {/* Top Status & Verification Row */}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-          <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border tracking-wide ${
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-mono">
+          <div className={`inline-flex items-center gap-2 px-2.5 sm:px-3 py-1 rounded-full border tracking-wide ${
             isLight 
               ? 'bg-[#EFE9DC]/90 border-[#DDD3C1] text-[#0A2618] shadow-xs' 
               : 'bg-[#0D2E20]/80 border-[#194E36] text-[#A3C7B5]'
           }`}>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <span>Active Workstation • 100% In-Browser RAM</span>
+            <span>Active Workstation • In-Browser RAM</span>
           </div>
 
           <div className={`hidden sm:flex items-center gap-2 text-[11px] ${
@@ -134,48 +134,48 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
         </div>
 
         {/* Main Headline & Description */}
-        <div className="space-y-4 max-w-3xl">
-          <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-serif tracking-tight leading-[1.12] text-[#0A2618] dark:text-[#FAF7F2]">
+        <div className="space-y-2.5 sm:space-y-4 max-w-3xl">
+          <h1 className="text-[1.65rem] sm:text-5xl lg:text-[3.25rem] font-serif tracking-tight leading-[1.15] text-[#0A2618] dark:text-[#FAF7F2]">
             The Autonomous Developer Workstation <br className="hidden sm:inline" />
             <span className={`italic font-serif ${isLight ? 'text-[#12432B]' : 'text-[#6EE7B7]'}`}>
               for High-Velocity Teams.
             </span>
           </h1>
 
-          <p className={`text-sm sm:text-base leading-relaxed font-normal max-w-2xl ${
+          <p className={`text-xs sm:text-base leading-relaxed font-normal max-w-2xl ${
             isLight ? 'text-[#2D4A39]' : 'text-[#8AA898]'
           }`}>
-            Audit code architectures, convert developer formats, extract tabular intelligence, and slash LLM tokens in memory—with absolute zero remote data leakage.
+            Audit code architectures, convert developer formats, shrink MB files to KB, and slash LLM tokens in memory—with zero remote data leakage.
           </p>
         </div>
 
         {/* 4 Interactive Featured Suite Tiles */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
           {flagshipSuites.map((suite) => (
             <div
               key={suite.id}
               onClick={() => onSelectTool(suite.id)}
-              className={`p-4 rounded-2xl border transition-all duration-200 cursor-pointer group flex flex-col justify-between ${
+              className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl border transition-all duration-200 cursor-pointer group flex flex-col justify-between ${
                 isLight 
                   ? 'bg-white/80 border-[#E8E1D3] hover:border-[#1E5638] hover:bg-white hover:shadow-md hover:-translate-y-0.5' 
                   : 'bg-[#0A2419]/80 border-[#123826] hover:border-[#1F593C] hover:bg-[#0D2E20] hover:shadow-lg hover:-translate-y-0.5'
               }`}
             >
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className={`text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded border ${
+              <div className="space-y-1 sm:space-y-1.5">
+                <div className="flex items-center justify-between gap-1">
+                  <span className={`text-[9px] sm:text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded border truncate ${
                     isLight ? 'border-[#E8E1D3] bg-[#F5F0E6] text-[#2D4A39]' : 'border-[#123826] bg-[#061A12] text-[#8AA898]'
                   }`}>
                     {suite.badge}
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-emerald-600 dark:text-emerald-400" />
+                  <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all text-emerald-600 dark:text-emerald-400 shrink-0" />
                 </div>
-                <h3 className={`text-sm font-serif font-bold tracking-tight pt-1 ${
+                <h3 className={`text-xs sm:text-sm font-serif font-bold tracking-tight pt-0.5 sm:pt-1 leading-snug ${
                   isLight ? 'text-[#0A2618] group-hover:text-[#12432B]' : 'text-[#FAF7F2] group-hover:text-[#6EE7B7]'
                 }`}>
                   {suite.name}
                 </h3>
-                <p className={`text-xs font-mono line-clamp-1 ${
+                <p className={`text-[10px] sm:text-xs font-mono line-clamp-2 sm:line-clamp-1 ${
                   isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'
                 }`}>
                   {suite.tagline}
@@ -186,10 +186,10 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
         </div>
 
         {/* Clean, Focused Action Controls */}
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 pt-1">
           <button
             onClick={() => onSelectTool('vayun-flow')}
-            className={`px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-mono font-semibold flex items-center gap-2 transition-all shadow-md active:scale-95 group ${
+            className={`col-span-2 sm:col-span-1 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-mono font-semibold flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 group ${
               isLight 
                 ? 'bg-[#0A2618] text-[#FAF7F2] hover:bg-[#12432B] shadow-[#0A2618]/20 hover:shadow-lg hover:shadow-[#0A2618]/30 border border-[#0A2618]' 
                 : 'bg-[#FAF7F2] text-[#061A12] hover:bg-[#EAE4D8] hover:shadow-lg hover:shadow-white/10 font-bold'
@@ -201,21 +201,21 @@ export const HeroSection3D: React.FC<HeroSection3DProps> = ({
 
           <button
             onClick={() => onSelectTool('vayun-convert')}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-mono font-medium flex items-center gap-2 border transition-all active:scale-95 ${
+            className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-[13px] font-mono font-medium flex items-center justify-center gap-1.5 border transition-all active:scale-95 ${
               isLight 
                 ? 'border-[#E8E1D3] bg-[#FFFDF9] hover:bg-[#F5F0E6] text-[#0A2618] shadow-xs hover:border-[#DDD3C1]' 
                 : 'border-[#123826] bg-[#0A2419] hover:bg-[#0E3223] text-[#FAF7F2]'
             }`}
           >
-            <span>Vayun Convert Hub</span>
+            <span>Convert Hub</span>
           </button>
 
           <button
             onClick={handleScrollToTools}
-            className={`px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-mono font-medium flex items-center gap-1.5 transition-all select-none ${
+            className={`px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-[13px] font-mono font-medium flex items-center justify-center gap-1.5 border sm:border-transparent transition-all select-none ${
               isLight 
-                ? 'text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#EFE9DC]/70' 
-                : 'text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
+                ? 'border-[#E8E1D3] text-[#2D4A39] hover:text-[#0A2618] hover:bg-[#EFE9DC]/70' 
+                : 'border-[#123826] text-[#8AA898] hover:text-[#FAF7F2] hover:bg-[#0A2419]'
             }`}
           >
             <span>All {TOOLS.length} Tools</span>

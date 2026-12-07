@@ -53,12 +53,12 @@ export const Footer: React.FC<FooterProps> = ({
   const isLight = theme === 'light';
 
   return (
-    <footer className={`mt-20 border-t text-xs transition-colors ${
+    <footer className={`mt-12 sm:mt-20 border-t text-xs transition-colors ${
       isLight ? 'bg-[#F5F0E6] border-[#E8E1D3] text-[#3B5445]' : 'bg-[#04120C] border-[#0E2C1D] text-[#8AA898]'
     }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
-          <div className="col-span-2 space-y-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 sm:gap-8">
+          <div className="col-span-2 sm:col-span-3 md:col-span-2 space-y-3">
             <div className="flex items-center gap-2.5">
               <VayunLogo size={24} />
               <VayunWordmark height={24} theme={theme} />
@@ -288,14 +288,14 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Bottom Bar */}
-        <div className={`mt-12 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono ${
+        <div className={`mt-8 sm:mt-12 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-center sm:text-left ${
           isLight ? 'border-[#E8E1D3] text-[#3B5445]' : 'border-[#0E2C1D] text-[#8AA898]'
         }`}>
           <div>
             © {new Date().getFullYear()} vayun.xyz • All operations execute client-side in RAM.
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2">
             {onOpenChatbot && (
               <button onClick={onOpenChatbot} className="hover:underline flex items-center gap-1 text-[#3B5445] dark:text-[#A3C7B5] hover:text-[#0A2618] dark:hover:text-white">
                 <Bot className="w-3 h-3 opacity-70 shrink-0" />

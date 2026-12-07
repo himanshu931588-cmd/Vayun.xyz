@@ -242,47 +242,12 @@ export const VayunChatbot: React.FC<VayunChatbotProps> = ({
 
   return (
     <>
-      {/* Floating Trigger Button (Always visible on bottom-right) */}
-      <div className="fixed bottom-5 right-5 z-40">
-        <button
-          onClick={onToggle}
-          title="Ask Vayun AI (⌘J / Click to chat)"
-          className={`h-11 px-4 rounded-full border shadow-2xl flex items-center gap-2.5 transition-all select-none active:scale-95 group ${
-            isOpen
-              ? isLight
-                ? 'bg-black text-white border-black shadow-black/20'
-                : 'bg-white text-black border-white shadow-white/20'
-              : isLight 
-                ? 'bg-white text-black border-neutral-300 hover:border-black shadow-lg hover:shadow-xl' 
-                : 'bg-neutral-900 text-white border-neutral-750 hover:border-neutral-500 shadow-2xl hover:shadow-cyan-950/20'
-          }`}
-          aria-label="Open Vayun AI Chatbot"
-        >
-          <div className="relative flex items-center justify-center">
-            <VayunLogo size={20} className="transition-transform group-hover:scale-110" />
-            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          </div>
-
-          <span className="text-xs font-mono font-semibold tracking-wide">
-            {isOpen ? 'Close Vayun' : 'Ask Vayun'}
-          </span>
-
-          <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border uppercase ${
-            isOpen
-              ? isLight ? 'border-neutral-700 bg-neutral-900 text-neutral-300' : 'border-neutral-300 bg-neutral-100 text-neutral-700'
-              : isLight ? 'border-neutral-200 bg-neutral-100 text-neutral-600' : 'border-neutral-700 bg-neutral-800 text-neutral-300'
-          }`}>
-            AI
-          </span>
-        </button>
-      </div>
-
-      {/* Floating Chatbot Assistant Window */}
+      {/* Chatbot Assistant Window (opened via ⌘J, Command Palette, or Footer) */}
       {isOpen && (
         <div className={`fixed z-50 flex flex-col shadow-2xl border transition-all duration-200 backdrop-blur-md overflow-hidden ${
           isExpanded
-            ? 'inset-4 sm:inset-10 rounded-2xl'
-            : 'bottom-20 right-4 sm:right-6 w-[94vw] sm:w-[480px] h-[600px] max-h-[85vh] rounded-2xl'
+            ? 'inset-3 sm:inset-10 rounded-2xl'
+            : 'bottom-4 right-3 sm:bottom-6 sm:right-6 w-[calc(100vw-1.5rem)] sm:w-[480px] h-[560px] max-h-[85vh] rounded-2xl'
         } ${
           isLight ? 'bg-white/95 border-neutral-300 text-black' : 'bg-[#0b0c0e]/95 border-neutral-800 text-white'
         }`}>

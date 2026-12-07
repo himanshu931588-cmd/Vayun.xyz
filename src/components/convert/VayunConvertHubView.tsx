@@ -62,7 +62,7 @@ export const VayunConvertHubView: React.FC<VayunConvertHubViewProps> = ({
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-6 sm:space-y-8 animate-fade-in">
       
       {/* Sleek Top Navigation & Universal Search */}
       <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 pb-4 border-b ${
@@ -99,8 +99,8 @@ export const VayunConvertHubView: React.FC<VayunConvertHubViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search converters (JSON, YAML, JWT, IST)..."
-              className={`w-full pl-10 pr-4 py-2 rounded-xl text-xs sm:text-[13px] font-mono transition-colors focus:outline-hidden ${
+              placeholder="Search converters (JSON, YAML, JWT, MB)..."
+              className={`w-full pl-10 pr-4 py-2.5 sm:py-2 rounded-xl text-base sm:text-[13px] font-mono transition-colors focus:outline-hidden ${
                 isLight 
                   ? 'bg-[#FFFDF9] border border-[#E8E1D3] text-[#0A2618] placeholder-[#718E7E] focus:border-[#1E5638] shadow-xs' 
                   : 'bg-[#0A2419] border border-[#123826] text-[#FAF7F2] placeholder-[#5A7A6A] focus:border-[#226343]'
@@ -126,8 +126,8 @@ export const VayunConvertHubView: React.FC<VayunConvertHubViewProps> = ({
 
           return (
             <div key={grp.name} className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
                   <h2 className="text-base sm:text-lg font-serif font-bold tracking-tight text-[#0A2618] dark:text-[#FAF7F2]">
                     {grp.name}
                   </h2>
@@ -136,7 +136,7 @@ export const VayunConvertHubView: React.FC<VayunConvertHubViewProps> = ({
                   </p>
                 </div>
 
-                <span className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded border ${
+                <span className={`text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded border whitespace-nowrap shrink-0 ${
                   isLight ? 'border-[#E8E1D3] bg-[#FFFDF9] text-[#0A2618]' : 'border-[#123826] bg-[#0A2419] text-[#A3C7B5]'
                 }`}>
                   {grp.items.length} {grp.items.length === 1 ? 'tool' : 'tools'}
@@ -144,12 +144,12 @@ export const VayunConvertHubView: React.FC<VayunConvertHubViewProps> = ({
               </div>
 
               {/* Converter Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                 {grp.items.map((conv) => (
                   <div
                     key={conv.id}
                     onClick={() => onSelectTool(conv.id)}
-                    className={`p-5 rounded-2xl border transition-all duration-200 cursor-pointer group flex flex-col justify-between min-h-[180px] ${
+                    className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer group flex flex-col justify-between min-h-[150px] sm:min-h-[180px] ${
                       isLight 
                         ? 'bg-[#FFFDF9] border-[#E8E1D3] hover:border-[#1E5638] hover:shadow-lg hover:shadow-[#0A2618]/5 hover:-translate-y-0.5' 
                         : 'bg-[#0A2419]/90 border-[#123826] hover:border-[#1F593C] hover:bg-[#0D2E20] hover:shadow-xl hover:shadow-black/60 hover:-translate-y-0.5'

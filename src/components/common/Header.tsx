@@ -120,22 +120,27 @@ export const Header: React.FC<HeaderProps> = ({
     <header className={`sticky top-0 z-40 w-full transition-colors ${
       isLight ? 'bg-[#FAF7F2]/90 border-b border-[#E8E1D3] shadow-xs' : 'bg-[#061A12]/95 border-b border-[#123826]'
     } backdrop-blur-md`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 sm:h-[68px] gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="flex items-center justify-between h-14 sm:h-[68px] gap-2 sm:gap-4">
           
           {/* Left: Brand Wordmark & Streamlined Navigation */}
-          <div className="flex items-center gap-5 lg:gap-6 min-w-0">
+          <div className="flex items-center gap-3 lg:gap-6 min-w-0">
             {/* Clean Brand Mark */}
             <div 
               onClick={() => {
                 onSelectTool('home');
                 onSelectCategory('all');
               }}
-              className="flex items-center gap-2.5 cursor-pointer group select-none shrink-0 pr-1 transition-transform active:scale-98"
+              className="flex items-center gap-2 sm:gap-2.5 cursor-pointer group select-none shrink-0 pr-1 transition-transform active:scale-98"
               title="Vayun.xyz Home"
             >
-              <VayunLogo size={32} className="transition-transform group-hover:scale-105 shrink-0" />
-              <VayunWordmark height={26} theme={theme} className="shrink-0" />
+              <VayunLogo size={28} className="sm:w-8 sm:h-8 transition-transform group-hover:scale-105 shrink-0" />
+              <div className="sm:hidden">
+                <VayunWordmark height={20} theme={theme} className="shrink-0" />
+              </div>
+              <div className="hidden sm:block">
+                <VayunWordmark height={26} theme={theme} className="shrink-0" />
+              </div>
             </div>
 
             {/* Streamlined Navigation Tabs (Clean, uncluttered, balanced with big icons) */}
@@ -247,21 +252,22 @@ export const Header: React.FC<HeaderProps> = ({
             </nav>
           </div>
 
-          {/* Right: Clean, Balanced Action Controls (Zero overflow, enlarged icons) */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Right: Clean, Balanced Action Controls (Zero overflow on mobile) */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Quick Search Spotlight (⌘K) */}
             <button
               onClick={onOpenCommandPalette}
               title="Search tools or commands (⌘K)"
-              className={`h-10 px-3.5 rounded-xl border text-xs sm:text-[13px] font-mono flex items-center gap-2 transition-all active:scale-95 group ${
+              className={`h-9 w-9 sm:w-auto sm:h-10 sm:px-3.5 rounded-xl border text-xs sm:text-[13px] font-mono flex items-center justify-center gap-2 transition-all active:scale-95 group ${
                 isLight 
                   ? 'border-[#E8E1D3] bg-[#FFFDF9] text-[#0A2618] hover:bg-[#F5F0E6] hover:border-[#DDD3C1] shadow-xs' 
                   : 'border-[#123826] bg-[#0A2419]/90 text-[#A3C7B5] hover:text-white hover:bg-[#0E3223] hover:border-[#194E36]'
               }`}
+              aria-label="Search tools"
             >
-              <Search className="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
+              <Search className="w-4 h-4 opacity-80 group-hover:opacity-100 transition-opacity shrink-0" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+              <kbd className={`hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono border ${
                 isLight 
                   ? 'border-[#DDD3C1] bg-[#F5F0E6] text-[#2D4A39]' 
                   : 'border-[#194E36] bg-[#061A12] text-[#8AA898]'
@@ -275,7 +281,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={onOpenExtension}
                 title="Install Vayun (Desktop App, Extension, Terminal CLI)"
-                className={`h-10 px-3.5 rounded-xl border text-xs sm:text-[13px] font-mono hidden sm:inline-flex items-center gap-2 transition-all select-none active:scale-95 group ${
+                className={`h-9 sm:h-10 px-3.5 rounded-xl border text-xs sm:text-[13px] font-mono hidden sm:inline-flex items-center gap-2 transition-all select-none active:scale-95 group ${
                   isLight 
                     ? 'border-[#E8E1D3] bg-[#FFFDF9] text-[#0A2618] hover:bg-[#F5F0E6] hover:border-[#DDD3C1] shadow-xs' 
                     : 'border-[#123826] bg-[#0A2419]/90 text-[#A3C7B5] hover:text-white hover:bg-[#0E3223] hover:border-[#194E36]'
@@ -290,7 +296,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onToggleTheme}
               title={`Switch to ${isLight ? 'Dark Green' : 'Cream'} Mode (D)`}
-              className={`h-10 w-10 rounded-xl border flex items-center justify-center transition-all select-none active:scale-95 group ${
+              className={`h-9 w-9 sm:h-10 sm:w-10 rounded-xl border flex items-center justify-center transition-all select-none active:scale-95 group ${
                 isLight 
                   ? 'border-[#E8E1D3] bg-[#FFFDF9] text-[#0A2618] hover:bg-[#F5F0E6] hover:border-[#DDD3C1] shadow-xs' 
                   : 'border-[#123826] bg-[#0A2419]/90 text-[#A3C7B5] hover:text-white hover:bg-[#0E3223] hover:border-[#194E36]'
@@ -298,23 +304,23 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="Toggle Theme"
             >
               {isLight ? (
-                <Moon className="w-4.5 h-4.5 shrink-0 transition-transform group-hover:rotate-12 text-[#0A2618]" />
+                <Moon className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0 transition-transform group-hover:rotate-12 text-[#0A2618]" />
               ) : (
-                <Sun className="w-4.5 h-4.5 shrink-0 transition-transform group-hover:rotate-45 text-[#6EE7B7] group-hover:text-white" />
+                <Sun className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0 transition-transform group-hover:rotate-45 text-[#6EE7B7] group-hover:text-white" />
               )}
             </button>
 
             {/* Mobile / Tablet Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(prev => !prev)}
-              className={`h-10 w-10 rounded-xl border transition-all md:hidden flex items-center justify-center active:scale-95 ${
+              className={`h-9 w-9 rounded-xl border transition-all md:hidden flex items-center justify-center active:scale-95 ${
                 isLight 
                   ? 'border-[#E8E1D3] bg-[#FFFDF9] text-[#0A2618] hover:bg-[#F5F0E6]' 
                   : 'border-[#123826] bg-[#0A2419]/90 text-[#A3C7B5] hover:bg-[#0E3223]'
               }`}
               aria-label="Toggle Navigation Menu"
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5 shrink-0" /> : <Menu className="w-5 h-5 shrink-0" />}
+              {isMobileMenuOpen ? <X className="w-4.5 h-4.5 shrink-0" /> : <Menu className="w-4.5 h-4.5 shrink-0" />}
             </button>
           </div>
         </div>
@@ -322,7 +328,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Slide-down Navigation Menu */}
       {isMobileMenuOpen && (
-        <div className={`md:hidden border-b px-4 py-4 space-y-3 transition-colors ${
+        <div className={`md:hidden border-b px-3.5 py-4 space-y-3 max-h-[calc(100vh-3.5rem)] overflow-y-auto transition-colors ${
           isLight ? 'bg-[#FAF7F2] border-[#E8E1D3] text-[#0A2618]' : 'bg-[#061A12] border-[#123826] text-[#E8F3ED]'
         }`}>
           <div className={`text-[10px] font-mono uppercase tracking-wider font-semibold px-1 ${

@@ -64,7 +64,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   });
 
   return (
-    <div className="space-y-10 py-10 max-w-7xl mx-auto px-4 sm:px-6">
+    <div className="space-y-6 sm:space-y-10 py-4 sm:py-10 max-w-7xl mx-auto px-3 sm:px-6">
       {/* Interactive 3D Perspective Hero Header */}
       <HeroSection3D
         theme={theme}
@@ -76,14 +76,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
       />
 
       {/* Toolbar & Filter Tabs */}
-      <div id="tools-section" className={`pt-2 pb-6 border-b space-y-4 ${isLight ? 'border-[#E8E1D3]' : 'border-[#123826]'}`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div id="tools-section" className={`pt-1 sm:pt-2 pb-4 sm:pb-6 border-b space-y-3 sm:space-y-4 ${isLight ? 'border-[#E8E1D3]' : 'border-[#123826]'}`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-[#0A2618] dark:text-[#FAF7F2]">
+            <h2 className="text-lg sm:text-2xl font-serif font-bold tracking-tight text-[#0A2618] dark:text-[#FAF7F2]">
               Workstation Tools
             </h2>
-            <p className={`text-xs mt-0.5 font-mono ${isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'}`}>
-              Showing {filteredTools.length} {filteredTools.length === 1 ? 'tool' : 'tools'} • 100% In-Browser RAM execution
+            <p className={`text-[11px] sm:text-xs mt-0.5 font-mono ${isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'}`}>
+              Showing {filteredTools.length} {filteredTools.length === 1 ? 'tool' : 'tools'} • 100% In-Browser RAM
             </p>
           </div>
 
@@ -96,8 +96,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search tools, formats, tasks..."
-              className={`w-full pl-10 pr-9 py-2.5 rounded-xl text-xs sm:text-[13px] font-mono transition-colors focus:outline-hidden ${
+              placeholder="Search tools, mb to kb, formats..."
+              className={`w-full pl-10 pr-9 py-2.5 rounded-xl text-base sm:text-[13px] font-mono transition-colors focus:outline-hidden ${
                 isLight 
                   ? 'bg-[#FFFDF9] border border-[#E8E1D3] text-[#0A2618] placeholder-[#718E7E] focus:border-[#1E5638] shadow-xs' 
                   : 'bg-[#0A2419] border border-[#123826] text-[#FAF7F2] placeholder-[#5A7A6A] focus:border-[#226343]'
@@ -311,12 +311,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Grid of Tools — Aesthetic Minimalist Cards */}
       {filteredTools.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
           {filteredTools.map((tool) => (
             <div
               key={tool.id}
               onClick={() => onSelectTool(tool.id)}
-              className={`p-6 rounded-2xl border transition-all duration-200 cursor-pointer group flex flex-col justify-between h-full min-h-[224px] ${
+              className={`p-4 sm:p-6 rounded-2xl border transition-all duration-200 cursor-pointer group flex flex-col justify-between h-full min-h-[168px] sm:min-h-[224px] ${
                 isLight 
                   ? 'bg-[#FFFDF9] border-[#E8E1D3] hover:border-[#1E5638] hover:shadow-[0_12px_32px_rgba(10,38,24,0.06)] hover:-translate-y-1' 
                   : 'bg-gradient-to-b from-[#0A2419] to-[#061A12] border-[#123826] hover:border-[#1F593C] hover:bg-[#0D2E20] hover:shadow-[0_12px_32px_rgba(0,0,0,0.6)] hover:-translate-y-1'

@@ -70,7 +70,7 @@ export const CompressPdfView: React.FC<CompressPdfViewProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6 animate-fade-in">
+    <div className="max-w-4xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-5 sm:space-y-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={onBack}
@@ -122,7 +122,7 @@ export const CompressPdfView: React.FC<CompressPdfViewProps> = ({
       </div>
 
       {!selectedFile ? (
-        <label className={`border-2 border-dashed rounded-2xl p-12 flex flex-col items-center justify-center cursor-pointer transition-all ${
+        <label className={`border-2 border-dashed rounded-2xl p-7 sm:p-12 flex flex-col items-center justify-center cursor-pointer transition-all text-center ${
           isLight
             ? 'border-[#DDD3C1] hover:border-[#1E5638] bg-[#FFFDF9]/80'
             : 'border-[#194E36] hover:border-[#6EE7B7] bg-[#0A2419]/60'

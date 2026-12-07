@@ -9,10 +9,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
   body {
     @apply bg-[#061A12] text-[#E8F3ED] font-sans antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
     min-width: 320px;
   }
 }
