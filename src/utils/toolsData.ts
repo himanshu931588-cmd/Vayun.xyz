@@ -1,18 +1,125 @@
 import { ToolMeta } from '../types';
 
 export const TOOLS: ToolMeta[] = [
-  // Featured Low-KB Compressor & PDF Tools (Upper visibility)
+  // PDF & Exam Toolkit (Primary Highlight)
   {
     id: 'mb-to-kb',
-    name: 'MB to KB Compressor',
-    tagline: 'Compress large MB photos, PDFs & files down to 20KB–500KB',
+    name: 'Exam Resizer / MB to KB',
+    tagline: 'Resize UPSC, SSC, JEE & GATE photos or compress MB files to exact KB.',
     category: 'pdf',
-    categoryName: 'PDF Suite',
-    icon: 'Minimize2',
-    description: 'Convert and compress large MB images, scanned PDFs, PNGs, and data files down to exact low-KB limits (20KB, 50KB, 100KB, 500KB) or bundle into a ZIP in browser RAM.',
+    categoryName: 'PDF & Exams',
+    badge: 'UPSC/SSC',
+    icon: 'ImageDown',
+    description: 'Resize photos & signatures for UPSC, SSC, JEE, GATE & Passport or shrink large MB images and PDFs to exact KB targets.',
     seoSlug: 'mb-to-kb-compressor',
     popular: true,
-    keywords: ['mb to kb', 'kb compressor', 'low kb', 'reduce image size', 'compress image', '50kb', '20kb', '100kb', 'passport photo', 'signature', 'pdf', 'zip', 'gzip']
+    keywords: ['mb to kb', 'upsc', 'ssc', 'jee', 'gate', 'passport', 'signature', 'kb compressor', 'low kb', 'reduce image size', 'pdf']
+  },
+  // Computer Vision Studio
+  {
+    id: 'cv-scanner',
+    name: 'Document / Note Scanner',
+    tagline: 'Enhance whiteboard & paper photos into crisp B&W or color scans.',
+    category: 'vision',
+    categoryName: 'Computer Vision',
+    badge: 'Before/After',
+    icon: 'ScanLine',
+    description: 'Brighten dim notes, boost contrast, rotate, and compare Before/After scans locally before exporting PNG or PDF.',
+    seoSlug: 'document-scanner',
+    popular: true,
+    keywords: ['scanner', 'note scanner', 'document', 'whiteboard', 'camscanner', 'contrast', 'pdf scan', 'cv']
+  },
+  {
+    id: 'cv-ocr',
+    name: 'Offline OCR (EN/HI)',
+    tagline: 'Extract text, phone numbers, emails & PAN from images in RAM.',
+    category: 'vision',
+    categoryName: 'Computer Vision',
+    badge: 'OCR',
+    icon: 'FileSearch',
+    description: 'Preprocess screenshots and notes locally in browser memory to extract text and Indian entities without cloud uploads.',
+    seoSlug: 'offline-ocr',
+    popular: true,
+    keywords: ['ocr', 'image to text', 'hindi', 'english', 'extract text', 'pan', 'phone', 'screenshot']
+  },
+  {
+    id: 'cv-face-crop',
+    name: 'Face-Crop Photo',
+    tagline: 'Auto-center passport & exam portraits with exact pixel ratios.',
+    category: 'vision',
+    categoryName: 'Computer Vision',
+    badge: 'Passport',
+    icon: 'UserSquare2',
+    description: 'Center faces with zoom and pan controls for Passport 35×45mm, UPSC/SSC frames, or 1:1 profile squares.',
+    seoSlug: 'face-crop-photo',
+    popular: true,
+    keywords: ['face crop', 'passport photo', 'portrait', 'crop', 'upsc photo', '35x45mm']
+  },
+  {
+    id: 'cv-redactor',
+    name: 'Sensitive-Info Redactor',
+    tagline: 'Blur or blackout PAN, Aadhaar, and private info before sharing.',
+    category: 'vision',
+    categoryName: 'Computer Vision',
+    badge: 'PAN Blur',
+    icon: 'EyeOff',
+    description: 'Draw permanent blur, mosaic, or blackout masks over sensitive ID details with Before/After verification and stripped EXIF.',
+    seoSlug: 'sensitive-info-redactor',
+    popular: true,
+    keywords: ['redact', 'blur', 'pan', 'aadhaar', 'privacy', 'mask', 'hide', 'blackout', 'pixelate']
+  },
+  {
+    id: 'cv-posture',
+    name: 'Webcam Posture Coach',
+    tagline: 'Local webcam posture alignment & focus break monitor.',
+    category: 'vision',
+    categoryName: 'Computer Vision',
+    badge: 'Webcam',
+    icon: 'Camera',
+    description: 'Real-time local webcam slouch tracking and posture timer running purely in browser canvas without recording frames.',
+    seoSlug: 'webcam-posture-coach',
+    popular: true,
+    keywords: ['webcam', 'posture', 'gesture', 'ergonomic', 'camera', 'study timer', 'slouch']
+  },
+  // Dev & Office Utility
+  {
+    id: 'dev-formatter',
+    name: 'JSON / SQL / XML Formatter',
+    tagline: 'Beautify, validate, or minify JSON payloads, SQL & XML locally.',
+    category: 'dev',
+    categoryName: 'Dev & Data',
+    badge: 'Formatter',
+    icon: 'Braces',
+    description: 'Instant syntax validation, indentation formatting, and minification for JSON, SQL queries, and XML documents.',
+    seoSlug: 'json-sql-xml-formatter',
+    popular: true,
+    keywords: ['json', 'sql', 'xml', 'formatter', 'beautify', 'minify', 'lint', 'validate']
+  },
+  {
+    id: 'dev-diff',
+    name: 'Side-by-Side Diff Checker',
+    tagline: 'Compare two text, config, or code snippets with line highlights.',
+    category: 'dev',
+    categoryName: 'Dev & Data',
+    badge: 'Diff',
+    icon: 'GitCompare',
+    description: 'Color-coded line-by-line comparison showing exact additions and deletions offline in local RAM.',
+    seoSlug: 'diff-checker',
+    popular: true,
+    keywords: ['diff', 'compare', 'text diff', 'code diff', 'side by side', 'changes']
+  },
+  {
+    id: 'dev-regex',
+    name: 'Regex Tester (Indian Presets)',
+    tagline: 'Test regular expressions with PAN, Aadhaar, GSTIN, IFSC & UPI presets.',
+    category: 'dev',
+    categoryName: 'Dev & Data',
+    badge: 'Regex',
+    icon: 'Regex',
+    description: 'Live match highlighter with built-in Indian validation patterns for Aadhaar, PAN, GSTIN, IFSC, UPI ID, and mobile.',
+    seoSlug: 'regex-tester',
+    popular: true,
+    keywords: ['regex', 'regexp', 'pan', 'aadhaar', 'gstin', 'ifsc', 'upi', 'mobile', 'pattern']
   },
   // Vayun Convert – Developer Converter Hub (PRD)
   {

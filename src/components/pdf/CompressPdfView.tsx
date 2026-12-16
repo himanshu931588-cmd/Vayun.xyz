@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
   Upload,
@@ -14,14 +14,23 @@ interface CompressPdfViewProps {
   onBack: () => void;
   onNavigateToTool?: (id: ToolId) => void;
   theme?: 'dark' | 'light';
+  initialFile?: File | null;
 }
 
 export const CompressPdfView: React.FC<CompressPdfViewProps> = ({
   onBack,
   onNavigateToTool,
-  theme = 'dark'
+  theme = 'dark',
+  initialFile
 }) => {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(initialFile || null);
+
+  useEffect(() => {
+    if (initialFile) {
+      setSelectedFile(initialFile);
+      setResult(null);
+    }
+  }, [initialFile]);
   const [level, setLevel] = useState<'low' | 'recommended' | 'extreme'>('recommended');
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<{

@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Header } from './components/common/Header';
+import { Menu, Search } from 'lucide-react';
+import { Sidebar } from './components/common/Sidebar';
+import { BrandLockup } from './components/common/BrandLockup';
+import { ToastContainer, notifyToast } from './components/common/Toast';
 import { Footer } from './components/common/Footer';
 import { CommandPalette } from './components/common/CommandPalette';
 import { SecurityAuditorModal } from './components/common/SecurityAuditorModal';
@@ -11,6 +14,18 @@ import { InstallModal } from './components/common/InstallModal';
 import { HelpdeskModal } from './components/common/HelpdeskModal';
 import { VayunChatbot } from './components/ai/VayunChatbot';
 import { HomeView } from './components/home/HomeView';
+
+// Computer Vision Studio
+import { CvScannerView } from './components/vision/CvScannerView';
+import { CvOcrView } from './components/vision/CvOcrView';
+import { CvFaceCropView } from './components/vision/CvFaceCropView';
+import { CvRedactorView } from './components/vision/CvRedactorView';
+import { CvPostureView } from './components/vision/CvPostureView';
+
+// Dev & Office Utility
+import { DevFormatterView } from './components/developer/DevFormatterView';
+import { DevDiffView } from './components/developer/DevDiffView';
+import { DevRegexView } from './components/developer/DevRegexView';
 
 // Developer Flow & Viva Suite (Flagship)
 import { VayunFlowView } from './components/flow/VayunFlowView';
@@ -76,6 +91,10 @@ export function App() {
 
   const [activePayLinkInvoice, setActivePayLinkInvoice] = useState<InvoiceData | null>(null);
   const [importedReceiptItems, setImportedReceiptItems] = useState<InvoiceItem[]>([]);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [droppedFile, setDroppedFile] = useState<File | null>(null);
+  const [droppedText, setDroppedText] = useState<string>('');
 
   useEffect(() => {
     if (theme === 'light') {
@@ -112,9 +131,15 @@ export function App() {
         ) {
           setCurrentTool(rawRoute as ToolId);
           setSelectedCategory('convert');
-        } else if (rawRoute === 'mb-to-kb') {
-          setCurrentTool('mb-to-kb');
-          setSelectedCategory('pdf');
+        } else if (
+          [
+            'cv-scanner', 'cv-ocr', 'cv-face-crop', 'cv-redactor', 'cv-posture',
+            'dev-formatter', 'dev-diff', 'dev-regex',
+            'mb-to-kb', 'compress-pdf', 'merge-pdf', 'split-pdf', 'image-to-pdf', 'resume-builder',
+            'clean-csv', 'vayun-flow', 'vayun-viva', 'invoice-maker'
+          ].includes(rawRoute as any)
+        ) {
+          setCurrentTool(rawRoute as ToolId);
         }
       }
     };
@@ -195,6 +220,16 @@ export function App() {
 
   const handleSelectTool = (id: ToolId) => {
     setCurrentTool(id);
+    if (id !== 'home' && id !== 'paylink-view') {
+      try {
+        const raw = localStorage.getItem('vayun_recent_tools');
+        const prev: ToolId[] = raw ? JSON.parse(raw) : [];
+        const updated = [id, ...prev.filter(t => t !== id)].slice(0, 4);
+        localStorage.setItem('vayun_recent_tools', JSON.stringify(updated));
+      } catch {
+        // Ignore storage errors
+      }
+    }
     if (id === 'home') {
       window.history.pushState(null, '', window.location.pathname);
     } else {
@@ -213,46 +248,177 @@ export function App() {
     setCurrentTool('invoice-maker');
   };
 
+  const handleSmartDropFile = async (file: File) => {
+    const lower = file.name.toLowerCase();
+    if (file.type === 'application/pdf' || lower.endsWith('.pdf')) {
+      setDroppedFile(file);
+      handleSelectTool('compress-pdf');
+      notifyToast(`Loaded ${file.name} into Compress PDF`);
+    } else if (file.type.startsWith('image/') || /\.(jpe?g|png|webp|bmp|gif|avif|svg)$/i.test(lower)) {
+      setDroppedFile(file);
+      handleSelectTool('mb-to-kb');
+      notifyToast(`Loaded ${file.name} into Exam Resizer / MB → KB`);
+    } else if (lower.endsWith('.csv')) {
+      handleSelectTool('clean-csv');
+      notifyToast(`Opened CSV Cleaner for ${file.name}`);
+    } else if (/\.(json|sql|xml|txt)$/i.test(lower)) {
+      try {
+        const text = await file.text();
+        setDroppedText(text);
+        handleSelectTool('dev-formatter');
+        notifyToast(`Loaded ${file.name} into Formatter`);
+      } catch {
+        handleSelectTool('dev-formatter');
+      }
+    } else {
+      setDroppedFile(file);
+      handleSelectTool('mb-to-kb');
+    }
+  };
+
+  const handleClearTempFiles = () => {
+    try {
+      sessionStorage.clear();
+      localStorage.removeItem('vayun_recent_tools');
+    } catch {
+      // Ignore
+    }
+    setDroppedFile(null);
+    setDroppedText('');
+    notifyToast('Temporary RAM buffers & caches cleared', 'crimson');
+  };
+
   const isLight = theme === 'light';
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans transition-colors ${
+    <div className={`min-h-screen flex font-sans transition-colors ${
       isLight 
-        ? 'bg-[#FAF7F2] bg-grid-light text-[#0A2618] selection:bg-[#D4E8DC] selection:text-[#062013]' 
-        : 'bg-[#061A12] bg-grid-dark text-[#E8F3ED] selection:bg-[#16452F] selection:text-[#FAF7F2]'
+        ? 'bg-puzzle-light text-[#0B0D12] selection:bg-[#1CC8FF]/25 selection:text-[#0B0D12]' 
+        : 'bg-puzzle-dark text-[#F4F7FA] selection:bg-[#1CC8FF]/25 selection:text-[#F4F7FA]'
     }`}>
-      {/* Top Header */}
-      <Header
+      {/* Left Collapsible Sidebar (240px) */}
+      <Sidebar
         currentTool={currentTool}
         onSelectTool={handleSelectTool}
-        selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
-        savedTokensTotal={savedTokensTotal}
-        theme={theme}
-        onToggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-        onOpenSecurityAuditor={() => setIsSecurityAuditorOpen(true)}
-        onOpenShortcuts={() => setIsShortcutsOpen(true)}
-        onOpenApiSettings={() => setIsApiSettingsOpen(true)}
-        onOpenSupport={() => setIsSupportOpen(true)}
-        onOpenExtension={() => setIsExtensionOpen(true)}
-        onOpenHelpdesk={() => setIsHelpdeskOpen(true)}
+        onToggleTheme={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
+        onClearTempFiles={handleClearTempFiles}
+        theme={theme}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={() => setIsSidebarCollapsed(c => !c)}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
-      {/* Main Content Workspace */}
-      <main className="flex-1">
-        {currentTool === 'home' && (
-          <HomeView
-            onSelectTool={handleSelectTool}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            onOpenApiSettings={() => setIsApiSettingsOpen(true)}
-            onOpenSupport={() => setIsSupportOpen(true)}
-            onOpenExtension={() => setIsExtensionOpen(true)}
-            onOpenHelpdesk={() => setIsHelpdeskOpen(true)}
-            theme={theme}
-          />
-        )}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Compact Mobile & Tablet Top Bar */}
+        <header className={`lg:hidden sticky top-0 z-30 border-b px-3.5 h-14 flex items-center justify-between gap-2 backdrop-blur-md ${
+          isLight ? 'bg-white/90 border-[#E2E8F0]' : 'bg-[#0B0D12]/90 border-[#222838]'
+        }`}>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsMobileSidebarOpen(true)}
+              className={`p-2 rounded-xl border ${
+                isLight ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0B0D12]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
+              }`}
+              aria-label="Open Navigation"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <BrandLockup theme={theme} onClick={() => handleSelectTool('home')} />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[#222838] bg-[#131722] text-[10px] font-mono text-[#9AA4B2]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24]" />
+              LOCALHOST
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsCommandPaletteOpen(true)}
+              className={`p-2 rounded-xl border ${
+                isLight ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0B0D12]' : 'bg-[#131722] border-[#222838] text-[#1CC8FF]'
+              }`}
+              aria-label="Quick Search"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* Main Content Workspace */}
+        <main className="flex-1">
+          {currentTool === 'home' && (
+            <HomeView
+              onSelectTool={handleSelectTool}
+              onSmartDropFile={handleSmartDropFile}
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+              onOpenApiSettings={() => setIsApiSettingsOpen(true)}
+              onOpenSupport={() => setIsSupportOpen(true)}
+              onOpenExtension={() => setIsExtensionOpen(true)}
+              onOpenHelpdesk={() => setIsHelpdeskOpen(true)}
+              theme={theme}
+            />
+          )}
+
+          {/* Computer Vision Studio */}
+          {currentTool === 'cv-scanner' && (
+            <CvScannerView
+              onBack={() => handleSelectTool('home')}
+              theme={theme}
+              initialFile={droppedFile}
+            />
+          )}
+          {currentTool === 'cv-ocr' && (
+            <CvOcrView
+              onBack={() => handleSelectTool('home')}
+              theme={theme}
+              initialFile={droppedFile}
+            />
+          )}
+          {currentTool === 'cv-face-crop' && (
+            <CvFaceCropView
+              onBack={() => handleSelectTool('home')}
+              theme={theme}
+              initialFile={droppedFile}
+            />
+          )}
+          {currentTool === 'cv-redactor' && (
+            <CvRedactorView
+              onBack={() => handleSelectTool('home')}
+              theme={theme}
+              initialFile={droppedFile}
+            />
+          )}
+          {currentTool === 'cv-posture' && (
+            <CvPostureView
+              onBack={() => handleSelectTool('home')}
+              theme={theme}
+            />
+          )}
+
+          {/* Dev & Office Utility */}
+          {currentTool === 'dev-formatter' && (
+            <DevFormatterView
+              onBack={() => handleSelectTool('home')}
+              theme={theme}
+              initialText={droppedText}
+            />
+          )}
+          {currentTool === 'dev-diff' && (
+            <DevDiffView
+              onBack={() => handleSelectTool('home')}
+              theme={theme}
+            />
+          )}
+          {currentTool === 'dev-regex' && (
+            <DevRegexView
+              onBack={() => handleSelectTool('home')}
+              theme={theme}
+            />
+          )}
 
         {/* Flagship Pillar 0: Developer Flow & Viva Suite */}
         {currentTool === 'vayun-flow' && (
@@ -364,6 +530,7 @@ export function App() {
             onBack={() => handleSelectTool('home')}
             onNavigateToTool={handleSelectTool}
             theme={theme}
+            initialFile={droppedFile}
           />
         )}
 
@@ -372,6 +539,7 @@ export function App() {
             onBack={() => handleSelectTool('home')}
             onNavigateToTool={handleSelectTool}
             theme={theme}
+            initialFile={droppedFile}
           />
         )}
 
@@ -589,6 +757,8 @@ export function App() {
         onOpenChatbot={() => setIsChatbotOpen(true)}
         theme={theme}
       />
+      </div>
+      <ToastContainer theme={theme} />
     </div>
   );
 }

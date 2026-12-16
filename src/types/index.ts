@@ -1,5 +1,15 @@
 export type ToolId = 
   | 'home'
+  // Computer Vision Studio
+  | 'cv-scanner'
+  | 'cv-ocr'
+  | 'cv-face-crop'
+  | 'cv-redactor'
+  | 'cv-posture'
+  // Dev & Office Utility
+  | 'dev-formatter'
+  | 'dev-diff'
+  | 'dev-regex'
   // Developer Flow & Viva Suite (Flagship)
   | 'vayun-flow'
   | 'vayun-viva'
@@ -44,7 +54,7 @@ export type ToolId =
   | 'data-analytics'
   | 'paylink-view';
 
-export type ToolCategory = 'developer' | 'convert' | 'pdf' | 'ai' | 'billing' | 'tabular';
+export type ToolCategory = 'vision' | 'pdf' | 'dev' | 'developer' | 'convert' | 'ai' | 'billing' | 'tabular';
 
 export interface ToolMeta {
   id: ToolId;

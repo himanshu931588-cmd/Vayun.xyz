@@ -36,7 +36,18 @@ import {
   Clock,
   Palette,
   Sliders,
-  Key
+  Key,
+  ScanLine,
+  FileSearch,
+  UserSquare2,
+  EyeOff,
+  Camera,
+  ImageDown,
+  Braces,
+  GitCompare,
+  Regex,
+  TableProperties,
+  FilePlus2
 } from 'lucide-react';
 import { TOOLS } from '../../utils/toolsData';
 import { ToolId } from '../../types';
@@ -68,8 +79,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const isLight = theme === 'light';
 
   const getToolIcon = (iconName: string) => {
-    const props = { className: `w-3.5 h-3.5 shrink-0 stroke-[1.75] ${isLight ? 'text-[#0A2618]' : 'text-[#6EE7B7]'}` };
+    const props = { className: `w-3.5 h-3.5 shrink-0 stroke-[1.75] ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}` };
     switch (iconName) {
+      case 'ScanLine': return <ScanLine {...props} />;
+      case 'FileSearch': return <FileSearch {...props} />;
+      case 'UserSquare2': return <UserSquare2 {...props} />;
+      case 'EyeOff': return <EyeOff {...props} />;
+      case 'Camera': return <Camera {...props} />;
+      case 'ImageDown': return <ImageDown {...props} />;
+      case 'Braces': return <Braces {...props} />;
+      case 'GitCompare': return <GitCompare {...props} />;
+      case 'Regex': return <Regex {...props} />;
+      case 'TableProperties': return <TableProperties {...props} />;
+      case 'FilePlus2': return <FilePlus2 {...props} />;
       case 'Network': return <Network {...props} />;
       case 'ShieldCheck': return <ShieldCheck {...props} />;
       case 'Flame': return <Flame {...props} />;
@@ -159,13 +181,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
       {/* Palette Container */}
       <div className={`relative w-full max-w-xl rounded-2xl border shadow-2xl overflow-hidden transition-all z-10 ${
-        isLight ? 'bg-[#FFFDF9] border-[#E8E1D3]' : 'bg-[#061A12] border-[#194E36]'
+        isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#131722] border-[#222838]'
       }`}>
         {/* Search Input Bar */}
         <div className={`flex items-center px-4 border-b ${
-          isLight ? 'border-[#E8E1D3] bg-[#FAF7F2]' : 'border-[#123826] bg-[#04120C]'
+          isLight ? 'border-[#E2E8F0] bg-[#F8FAFC]' : 'border-[#222838] bg-[#0B0D12]'
         }`}>
-          <Search className={`w-4 h-4 mr-3 shrink-0 ${isLight ? 'text-[#5E7A6B]' : 'text-[#8AA898]'}`} />
+          <Search className="w-4 h-4 mr-3 shrink-0 text-[#1CC8FF]" />
           <input
             ref={inputRef}
             type="text"
@@ -174,9 +196,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Type a tool name, mb to kb, viva, flow, pdf, or token task..."
+            placeholder="Type a tool (UPSC, OCR, Redactor, Diff, Regex, Formatter)..."
             className={`w-full py-3.5 text-xs bg-transparent focus:outline-hidden ${
-              isLight ? 'text-[#0A2618] placeholder-[#718E7E]' : 'text-[#FAF7F2] placeholder-[#5A7A6A]'
+              isLight ? 'text-[#0B0D12] placeholder-[#94A3B8]' : 'text-[#F4F7FA] placeholder-[#64748B]'
             }`}
           />
           <button 
@@ -296,13 +318,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-colors text-xs ${
                     isSelected
-                      ? isLight ? 'bg-[#EFE9DC] text-[#0A2618]' : 'bg-[#0D2E20] text-[#FAF7F2]'
-                      : isLight ? 'text-[#3B5445] hover:bg-[#FAF7F2]' : 'text-[#8AA898] hover:bg-[#0A2419]/60'
+                      ? isLight ? 'bg-[#1CC8FF]/15 text-[#0B0D12]' : 'bg-[#1CC8FF]/15 text-[#F4F7FA]'
+                      : isLight ? 'text-[#475569] hover:bg-[#F8FAFC]' : 'text-[#9AA4B2] hover:bg-[#0B0D12]/60'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`p-1.5 rounded-lg border shrink-0 ${
-                      isLight ? 'border-[#E8E1D3] bg-[#FFFDF9]' : 'border-[#123826] bg-[#0A2419]'
+                      isLight ? 'border-[#E2E8F0] bg-[#F8FAFC]' : 'border-[#222838] bg-[#0B0D12]'
                     }`}>
                       {getToolIcon(tool.icon)}
                     </div>
@@ -310,19 +332,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       <div className="flex items-center gap-2">
                         <span className={`font-medium truncate ${
                           isSelected 
-                            ? isLight ? 'text-[#0A2618]' : 'text-[#FAF7F2]'
-                            : isLight ? 'text-[#0A2618]' : 'text-[#E8F3ED]'
+                            ? isLight ? 'text-[#0B0D12]' : 'text-[#F4F7FA]'
+                            : isLight ? 'text-[#0B0D12]' : 'text-[#F4F7FA]'
                         }`}>
                           {tool.name}
                         </span>
                         <span className={`text-[9px] font-mono uppercase px-1.5 py-0.2 rounded ${
-                          isLight ? 'bg-[#EFE9DC] text-[#2D4A39]' : 'bg-[#0A2419] text-[#6EE7B7]'
+                          isLight ? 'bg-[#F1F5F9] text-[#475569]' : 'bg-[#0B0D12] text-[#1CC8FF]'
                         }`}>
                           {tool.categoryName}
                         </span>
                       </div>
                       <div className={`text-[11px] truncate mt-0.5 ${
-                        isLight ? 'text-[#3B5445]' : 'text-[#8AA898]'
+                        isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'
                       }`}>
                         {tool.tagline}
                       </div>
