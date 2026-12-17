@@ -178,7 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className="w-2 h-2 rounded-full bg-[#E51A24] animate-pulse shrink-0" />
               <span>LOCALHOST • OFFLINE</span>
             </span>
-            <span className="text-[#1CC8FF]">RAM</span>
+            <span className={`font-semibold ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}>RAM</span>
           </div>
         </div>
       )}
@@ -201,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }`}
         >
           <span className="flex items-center gap-2">
-            <Search className="w-3.5 h-3.5 text-[#1CC8FF] shrink-0" />
+            <Search className={`w-3.5 h-3.5 shrink-0 ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`} />
             {!compact && <span>Quick Search</span>}
           </span>
           {!compact && (
@@ -226,7 +226,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           } transition-all duration-150 ${
             currentTool === 'home'
               ? isLight
-                ? 'bg-[#1CC8FF]/15 text-[#0B0D12] border border-[#1CC8FF]/50 font-semibold'
+                ? 'bg-[#0284C7]/12 text-[#0284C7] border border-[#0284C7]/40 font-semibold'
                 : 'bg-[#1CC8FF]/12 text-[#1CC8FF] border border-[#1CC8FF]/35 font-semibold'
               : isLight
               ? 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0B0D12]'
@@ -278,14 +278,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         } transition-all duration-150 ${
                           active
                             ? isLight
-                              ? 'bg-[#1CC8FF]/15 text-[#0B0D12] border border-[#1CC8FF]/50 font-semibold'
+                              ? 'bg-[#0284C7]/12 text-[#0284C7] border border-[#0284C7]/40 font-semibold'
                               : 'bg-[#1CC8FF]/12 text-[#1CC8FF] border border-[#1CC8FF]/35 font-semibold'
                             : isLight
                             ? 'text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0B0D12]'
                             : 'text-[#9AA4B2] hover:bg-[#131722] hover:text-[#F4F7FA]'
                         }`}
                       >
-                        <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#1CC8FF]' : ''}`} />
+                        <Icon className={`w-4 h-4 shrink-0 ${active ? (isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]') : ''}`} />
                         {!compact && <span className="truncate">{item.label}</span>}
                       </button>
                     );
@@ -316,7 +316,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }`}
         >
           <span className="flex items-center gap-2">
-            {isLight ? <Moon className="w-3.5 h-3.5 text-[#1CC8FF]" /> : <Sun className="w-3.5 h-3.5 text-[#1CC8FF]" />}
+            {isLight ? <Moon className="w-3.5 h-3.5 text-[#0284C7]" /> : <Sun className="w-3.5 h-3.5 text-[#1CC8FF]" />}
             {!compact && <span>{isLight ? 'Dark Mode' : 'Light Mode'}</span>}
           </span>
           {!compact && (

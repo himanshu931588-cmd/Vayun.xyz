@@ -186,9 +186,11 @@ export const CvScannerView: React.FC<CvScannerViewProps> = ({
               onClick={() => setMode(p.id)}
               className={`px-3 py-1.5 rounded-xl border text-xs font-mono transition-all ${
                 mode === p.id
-                  ? 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
+                  ? isLight
+                    ? 'bg-[#0284C7]/12 border-[#0284C7] text-[#0284C7] font-semibold'
+                    : 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
                   : isLight
-                  ? 'bg-white border-[#E2E8F0] text-[#475569] hover:border-[#1CC8FF]'
+                  ? 'bg-white border-[#CBD5E1] text-[#475569] hover:border-[#0284C7]'
                   : 'bg-[#131722] border-[#222838] text-[#9AA4B2] hover:border-[#1CC8FF]'
               }`}
             >
@@ -324,7 +326,9 @@ export const CvScannerView: React.FC<CvScannerViewProps> = ({
               </div>
             </>
           ) : (
-            <div className="h-64 sm:h-80 rounded-xl border border-dashed border-[#222838] flex flex-col items-center justify-center text-xs font-mono text-[#9AA4B2] text-center p-6">
+            <div className={`h-64 sm:h-80 rounded-xl border border-dashed flex flex-col items-center justify-center text-xs font-mono text-center p-6 ${
+              isLight ? 'border-[#CBD5E1] bg-[#F8FAFC] text-[#64748B]' : 'border-[#222838] text-[#9AA4B2]'
+            }`}>
               {isProcessing ? 'Processing locally...' : 'Upload an image on the left to see real-time Before / After scan preview.'}
             </div>
           )}

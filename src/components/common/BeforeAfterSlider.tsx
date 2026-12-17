@@ -74,9 +74,9 @@ export const BeforeAfterSlider: React.FC<BeforeAfterSliderProps> = ({
         />
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono text-[#9AA4B2]">
+      <div className={`flex items-center justify-between text-[11px] font-mono ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
         <span>Slide to compare {beforeLabel} vs {afterLabel}</span>
-        <span className="text-[#1CC8FF]">{position}% / {100 - position}%</span>
+        <span className={`font-semibold ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}>{position}% / {100 - position}%</span>
       </div>
     </div>
   );

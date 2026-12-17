@@ -151,9 +151,11 @@ export const DevFormatterView: React.FC<DevFormatterViewProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-mono uppercase transition-all ${
                   lang === l
-                    ? 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
+                    ? isLight
+                      ? 'bg-[#0284C7]/12 border-[#0284C7] text-[#0284C7] font-semibold'
+                      : 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
                     : isLight
-                    ? 'bg-white border-[#E2E8F0] text-[#475569]'
+                    ? 'bg-white border-[#CBD5E1] text-[#475569]'
                     : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
                 }`}
               >
@@ -166,7 +168,11 @@ export const DevFormatterView: React.FC<DevFormatterViewProps> = ({
               onClick={() => setIsMinified((m) => !m)}
               className={`px-3 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1.5 transition-all ${
                 isMinified
-                  ? 'bg-[#1CC8FF] text-[#0B0D12] border-[#1CC8FF] font-semibold'
+                  ? isLight
+                    ? 'bg-[#0284C7] text-white border-[#0284C7] font-semibold'
+                    : 'bg-[#1CC8FF] text-[#0B0D12] border-[#1CC8FF] font-semibold'
+                  : isLight
+                  ? 'bg-white border-[#CBD5E1] text-[#475569] hover:border-[#0284C7]'
                   : 'border-[#222838] text-[#9AA4B2] hover:border-[#1CC8FF]'
               }`}
             >
@@ -187,7 +193,11 @@ export const DevFormatterView: React.FC<DevFormatterViewProps> = ({
                 }}
                 className={`px-2 py-1 rounded-lg border ${
                   indent === sp && !isMinified
-                    ? 'border-[#1CC8FF] text-[#1CC8FF]'
+                    ? isLight
+                      ? 'border-[#0284C7] text-[#0284C7] bg-[#0284C7]/10'
+                      : 'border-[#1CC8FF] text-[#1CC8FF]'
+                    : isLight
+                    ? 'bg-white border-[#CBD5E1] text-[#475569]'
                     : 'border-[#222838] text-[#9AA4B2]'
                 }`}
               >
@@ -233,7 +243,11 @@ export const DevFormatterView: React.FC<DevFormatterViewProps> = ({
                 type="button"
                 onClick={handleDownload}
                 disabled={!output}
-                className="px-3 py-1.5 rounded-lg border border-[#222838] text-xs font-mono flex items-center gap-1.5 disabled:opacity-40 hover:border-[#1CC8FF]"
+                className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 disabled:opacity-40 ${
+                  isLight
+                    ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
+                    : 'border-[#222838] hover:border-[#1CC8FF]'
+                }`}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download</span>

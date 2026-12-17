@@ -219,19 +219,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 onOpenChatbot();
                 onClose();
               }}
-              className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors text-xs border border-purple-500/30 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20 mb-2"
+              className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors text-xs border mb-2 ${
+                isLight
+                  ? 'border-purple-200 bg-purple-50 text-purple-900 hover:bg-purple-100'
+                  : 'border-purple-500/30 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20'
+              }`}
             >
               <div className="flex items-center gap-2.5">
-                <Bot className="w-4 h-4 text-purple-400 shrink-0" />
+                <Bot className={`w-4 h-4 shrink-0 ${isLight ? 'text-purple-600' : 'text-purple-400'}`} />
                 <div>
-                  <div className="font-semibold text-white flex items-center gap-1.5 font-mono">
+                  <div className={`font-semibold flex items-center gap-1.5 font-mono ${isLight ? 'text-[#0F172A]' : 'text-white'}`}>
                     <span>Ask Vayun AI Copilot</span>
-                    <span className="text-[9px] px-1 rounded bg-purple-500/30 text-purple-300 font-bold">ASSISTANT</span>
+                    <span className={`text-[9px] px-1 rounded font-bold ${isLight ? 'bg-purple-200 text-purple-800' : 'bg-purple-500/30 text-purple-300'}`}>ASSISTANT</span>
                   </div>
-                  <div className="text-[10px] text-neutral-400 font-mono">Chat about all workstation tools, code debugging & PDF tasks (⌘J)</div>
+                  <div className={`text-[10px] font-mono ${isLight ? 'text-[#475569]' : 'text-neutral-400'}`}>Chat about all workstation tools, code debugging & PDF tasks (⌘J)</div>
                 </div>
               </div>
-              <CornerDownLeft className="w-3.5 h-3.5 opacity-60 text-purple-400" />
+              <CornerDownLeft className={`w-3.5 h-3.5 opacity-60 ${isLight ? 'text-purple-600' : 'text-purple-400'}`} />
             </div>
           )}
 
@@ -241,19 +245,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 onOpenHelpdesk();
                 onClose();
               }}
-              className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors text-xs border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 mb-2"
+              className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors text-xs border mb-2 ${
+                isLight
+                  ? 'border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100'
+                  : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'
+              }`}
             >
               <div className="flex items-center gap-2.5">
-                <LifeBuoy className="w-4 h-4 text-cyan-400 shrink-0" />
+                <LifeBuoy className={`w-4 h-4 shrink-0 ${isLight ? 'text-[#0284C7]' : 'text-cyan-400'}`} />
                 <div>
-                  <div className="font-semibold text-white flex items-center gap-1.5 font-mono">
+                  <div className={`font-semibold flex items-center gap-1.5 font-mono ${isLight ? 'text-[#0F172A]' : 'text-white'}`}>
                     <span>Helpdesk & Knowledge Base</span>
-                    <span className="text-[9px] px-1 rounded bg-cyan-500/30 text-cyan-300 font-bold">SUPPORT</span>
+                    <span className={`text-[9px] px-1 rounded font-bold ${isLight ? 'bg-sky-200 text-sky-800' : 'bg-cyan-500/30 text-cyan-300'}`}>SUPPORT</span>
                   </div>
-                  <div className="text-[10px] text-neutral-400 font-mono">Search FAQs, troubleshooting guides & runtime diagnostics</div>
+                  <div className={`text-[10px] font-mono ${isLight ? 'text-[#475569]' : 'text-neutral-400'}`}>Search FAQs, troubleshooting guides & runtime diagnostics</div>
                 </div>
               </div>
-              <CornerDownLeft className="w-3.5 h-3.5 opacity-60 text-cyan-400" />
+              <CornerDownLeft className={`w-3.5 h-3.5 opacity-60 ${isLight ? 'text-[#0284C7]' : 'text-cyan-400'}`} />
             </div>
           )}
 
@@ -263,19 +271,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 onOpenExtension();
                 onClose();
               }}
-              className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors text-xs border border-blue-500/30 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 mb-2"
+              className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors text-xs border mb-2 ${
+                isLight
+                  ? 'border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100'
+                  : 'border-blue-500/30 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20'
+              }`}
             >
               <div className="flex items-center gap-2.5">
-                <Download className="w-4 h-4 text-blue-400 shrink-0" />
+                <Download className={`w-4 h-4 shrink-0 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
                 <div>
-                  <div className="font-semibold text-white flex items-center gap-1.5 font-mono">
+                  <div className={`font-semibold flex items-center gap-1.5 font-mono ${isLight ? 'text-[#0F172A]' : 'text-white'}`}>
                     <span>Install Vayun Workstation</span>
-                    <span className="text-[9px] px-1 rounded bg-blue-500/30 text-blue-300 font-bold">PWA • EXT • CLI</span>
+                    <span className={`text-[9px] px-1 rounded font-bold ${isLight ? 'bg-blue-200 text-blue-800' : 'bg-blue-500/30 text-blue-300'}`}>PWA • EXT • CLI</span>
                   </div>
-                  <div className="text-[10px] text-neutral-400 font-mono">Desktop app, Chrome/Edge extension, NPX terminal CLI & offline bundle</div>
+                  <div className={`text-[10px] font-mono ${isLight ? 'text-[#475569]' : 'text-neutral-400'}`}>Desktop app, Chrome/Edge extension, NPX terminal CLI & offline bundle</div>
                 </div>
               </div>
-              <CornerDownLeft className="w-3.5 h-3.5 opacity-60 text-blue-400" />
+              <CornerDownLeft className={`w-3.5 h-3.5 opacity-60 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
             </div>
           )}
 
@@ -285,19 +297,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 onOpenOwnerConsole();
                 onClose();
               }}
-              className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors text-xs border border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 mb-2"
+              className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors text-xs border mb-2 ${
+                isLight
+                  ? 'border-red-200 bg-red-50 text-red-900 hover:bg-red-100'
+                  : 'border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20'
+              }`}
             >
               <div className="flex items-center gap-2.5">
-                <ShieldAlert className="w-4 h-4 text-red-400 shrink-0" />
+                <ShieldAlert className={`w-4 h-4 shrink-0 ${isLight ? 'text-[#E51A24]' : 'text-red-400'}`} />
                 <div>
-                  <div className="font-semibold text-white flex items-center gap-1.5 font-mono">
+                  <div className={`font-semibold flex items-center gap-1.5 font-mono ${isLight ? 'text-[#0F172A]' : 'text-white'}`}>
                     <span>Owner Backend Log Console</span>
-                    <span className="text-[9px] px-1 rounded bg-red-500/30 text-red-300 font-bold">OWNER</span>
+                    <span className={`text-[9px] px-1 rounded font-bold ${isLight ? 'bg-red-200 text-red-800' : 'bg-red-500/30 text-red-300'}`}>OWNER</span>
                   </div>
-                  <div className="text-[10px] text-neutral-400 font-mono">View backend/logs/owner_auth.log & user registry</div>
+                  <div className={`text-[10px] font-mono ${isLight ? 'text-[#475569]' : 'text-neutral-400'}`}>View backend/logs/owner_auth.log & user registry</div>
                 </div>
               </div>
-              <CornerDownLeft className="w-3.5 h-3.5 opacity-60 text-red-400" />
+              <CornerDownLeft className={`w-3.5 h-3.5 opacity-60 ${isLight ? 'text-[#E51A24]' : 'text-red-400'}`} />
             </div>
           )}
 

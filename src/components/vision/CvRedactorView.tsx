@@ -248,7 +248,9 @@ export const CvRedactorView: React.FC<CvRedactorViewProps> = ({
                 type="button"
                 onClick={() => setBoxes((prev) => prev.slice(0, -1))}
                 disabled={boxes.length === 0}
-                className="px-3 py-1.5 rounded-xl border border-[#222838] text-xs font-mono flex items-center gap-1 disabled:opacity-40"
+                className={`px-3 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1 disabled:opacity-40 ${
+                  isLight ? 'bg-white border-[#CBD5E1] text-[#0F172A]' : 'border-[#222838]'
+                }`}
               >
                 <Undo2 className="w-3.5 h-3.5" />
                 <span>Undo</span>
@@ -257,7 +259,9 @@ export const CvRedactorView: React.FC<CvRedactorViewProps> = ({
                 type="button"
                 onClick={() => setBoxes([])}
                 disabled={boxes.length === 0}
-                className="px-3 py-1.5 rounded-xl border border-[#222838] text-xs font-mono flex items-center gap-1 disabled:opacity-40 text-[#FF6B73]"
+                className={`px-3 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1 disabled:opacity-40 ${
+                  isLight ? 'bg-white border-[#FECACA] text-[#B91C1C]' : 'border-[#222838] text-[#FF6B73]'
+                }`}
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Clear ({boxes.length})</span>
@@ -326,7 +330,9 @@ export const CvRedactorView: React.FC<CvRedactorViewProps> = ({
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
-                className="w-full max-h-80 object-contain rounded-xl border border-[#222838] bg-[#0B0D12] cursor-crosshair touch-none"
+                className={`w-full max-h-80 object-contain rounded-xl border cursor-crosshair touch-none ${
+                  isLight ? 'border-[#CBD5E1] bg-[#F8FAFC]' : 'border-[#222838] bg-[#0B0D12]'
+                }`}
               />
             </div>
           )}
@@ -361,7 +367,9 @@ export const CvRedactorView: React.FC<CvRedactorViewProps> = ({
               </div>
             </>
           ) : (
-            <div className="h-64 sm:h-80 rounded-xl border border-dashed border-[#222838] flex items-center justify-center text-xs font-mono text-[#9AA4B2] text-center p-6">
+            <div className={`h-64 sm:h-80 rounded-xl border border-dashed flex items-center justify-center text-xs font-mono text-center p-6 ${
+              isLight ? 'border-[#CBD5E1] bg-[#F8FAFC] text-[#64748B]' : 'border-[#222838] text-[#9AA4B2]'
+            }`}>
               Upload an image and drag over sensitive text to preview flattened redaction.
             </div>
           )}

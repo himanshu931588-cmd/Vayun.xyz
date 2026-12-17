@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { ToolId } from '../../types';
 import { TOOLS } from '../../utils/toolsData';
+import { BlenderCyberStage } from './BlenderCyberStage';
 
 interface HomeViewProps {
   onSelectTool: (id: ToolId) => void;
@@ -47,7 +48,7 @@ interface HomeViewProps {
 
 type BentoFilter = 'all' | 'vision' | 'pdf' | 'dev';
 
-function renderBentoIcon(iconName: string, className = 'w-4.5 h-4.5') {
+function renderBentoIcon(iconName: string, className = 'w-4 h-4') {
   switch (iconName) {
     case 'ScanLine': return <ScanLine className={className} />;
     case 'FileSearch': return <FileSearch className={className} />;
@@ -94,7 +95,6 @@ function getQuickTag(tool: (typeof TOOLS)[number]): string {
   return 'Local';
 }
 
-// Primary high-impact tools featured on the Bento Home grid first
 const PRIORITY_ORDER: ToolId[] = [
   'mb-to-kb',
   'cv-scanner',
@@ -141,7 +141,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const matchesTab = cleanQuery ? true : filter === 'all' ? true : bucket === filter;
     if (!matchesTab) return false;
     if (!cleanQuery) {
-      // Keep the All Tools bento crisp (show the 18 prioritized core cards when not searching, or all when searching)
       return filter === 'all' ? PRIORITY_ORDER.includes(tool.id) : true;
     }
     return (
@@ -162,36 +161,51 @@ export const HomeView: React.FC<HomeViewProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 space-y-6 sm:space-y-7 animate-fade-in">
-      {/* Compact, Zero-Clutter Hero Bar + Universal File Drop Box */}
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-7 space-y-6 animate-fade-in">
+      {/* Cyber Workstation Hero + Blender 3D Stage + Universal File Drop */}
       <section
-        className={`rounded-2xl border p-5 sm:p-7 transition-colors ${
+        className={`rounded-2xl border p-4 sm:p-6 transition-colors ${
           isLight
-            ? 'bg-white/95 border-[#E2E8F0] shadow-xs'
+            ? 'bg-white border-[#CBD5E1] shadow-sm'
             : 'bg-[#131722]/95 border-[#222838]'
         }`}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
-          {/* Left Pitch */}
-          <div className="lg:col-span-7 space-y-3">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-[#222838] bg-[#0B0D12]/60 dark:bg-[#0B0D12] text-[10px] font-mono uppercase tracking-wider text-[#9AA4B2]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24] animate-pulse" />
-              <span>100% Offline • Zero Login • Runs in Local RAM</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+          {/* Left Command Pitch + Quick Drop Box */}
+          <div className="lg:col-span-6 flex flex-col justify-between gap-4">
+            <div className="space-y-3">
+              <div
+                className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[10px] font-mono uppercase tracking-wider font-semibold ${
+                  isLight
+                    ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]'
+                    : 'border-[#222838] bg-[#0B0D12] text-[#9AA4B2]'
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24] animate-pulse" />
+                <span>SYS://LOCALHOST • 100% OFFLINE • ZERO LOGIN</span>
+              </div>
+
+              <h1
+                className={`text-2xl sm:text-3xl lg:text-[2.1rem] font-bold tracking-tight leading-[1.15] ${
+                  isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'
+                }`}
+              >
+                Private tools that never{' '}
+                <span className={isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}>
+                  leave your machine.
+                </span>
+              </h1>
+
+              <p
+                className={`text-xs sm:text-sm leading-relaxed max-w-xl ${
+                  isLight ? 'text-[#475569]' : 'text-[#9AA4B2]'
+                }`}
+              >
+                Computer Vision, Indian Exam photo & KB resizers, PDF tools, and Dev formatters running locally in RAM—built like a zero-latency cyber workstation.
+              </p>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-bold tracking-tight leading-tight text-[#0B0D12] dark:text-[#F4F7FA]">
-              Private tools that never leave your machine.
-            </h1>
-
-            <p className={`text-xs sm:text-sm leading-relaxed max-w-xl ${
-              isLight ? 'text-[#475569]' : 'text-[#9AA4B2]'
-            }`}>
-              Computer Vision, Indian Exam photo & KB resizers, PDF utilities, and Dev formatters built for speed—like Linear meets Raycast, right on localhost.
-            </p>
-          </div>
-
-          {/* Right Universal Drag & Drop Box */}
-          <div className="lg:col-span-5">
+            {/* Universal File Auto-Router Drop Zone */}
             <label
               onDragOver={(e) => {
                 e.preventDefault();
@@ -203,21 +217,43 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 setIsDragging(false);
                 handleUniversalFiles(e.dataTransfer.files);
               }}
-              className={`border-2 border-dashed rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-150 ${
+              className={`border-2 border-dashed rounded-xl px-4 py-4 flex items-center gap-3.5 cursor-pointer transition-all duration-150 ${
                 isDragging
-                  ? 'border-[#1CC8FF] bg-[#1CC8FF]/10 scale-[1.01]'
+                  ? isLight
+                    ? 'border-[#0284C7] bg-[#0284C7]/10 scale-[1.01]'
+                    : 'border-[#1CC8FF] bg-[#1CC8FF]/10 scale-[1.01]'
                   : isLight
-                  ? 'border-[#CBD5E1] hover:border-[#1CC8FF] bg-[#F8FAFC]'
+                  ? 'border-[#CBD5E1] hover:border-[#0284C7] bg-[#F8FAFC]'
                   : 'border-[#222838] hover:border-[#1CC8FF] bg-[#0B0D12]'
               }`}
             >
-              <Upload className="w-5 h-5 mb-2 text-[#1CC8FF]" />
-              <span className="text-xs font-semibold text-[#0B0D12] dark:text-[#F4F7FA]">
-                Drop any PDF, Photo, CSV, or JSON
-              </span>
-              <span className="text-[11px] font-mono text-[#9AA4B2] mt-1">
-                Auto-opens the right offline tool immediately
-              </span>
+              <div
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
+                  isLight
+                    ? 'bg-white border-[#CBD5E1] text-[#0284C7]'
+                    : 'bg-[#131722] border-[#222838] text-[#1CC8FF]'
+                }`}
+              >
+                <Upload className="w-4 h-4" />
+              </div>
+
+              <div className="min-w-0">
+                <div
+                  className={`text-xs font-semibold truncate ${
+                    isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'
+                  }`}
+                >
+                  Drop any PDF, Photo, CSV, or JSON
+                </div>
+                <div
+                  className={`text-[11px] font-mono mt-0.5 truncate ${
+                    isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'
+                  }`}
+                >
+                  Auto-routes to the right offline tool in RAM
+                </div>
+              </div>
+
               <input
                 type="file"
                 accept=".pdf,image/*,.csv,.json,.sql,.xml,.txt"
@@ -229,6 +265,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
               />
             </label>
           </div>
+
+          {/* Right Blender 3D Cyber Viewport Stage */}
+          <div className="lg:col-span-6">
+            <BlenderCyberStage theme={theme} />
+          </div>
         </div>
       </section>
 
@@ -236,7 +277,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div
           className={`p-1 rounded-xl border flex items-center gap-1 overflow-x-auto no-scrollbar ${
-            isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#131722] border-[#222838]'
+            isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#131722] border-[#222838]'
           }`}
         >
           {([
@@ -256,9 +297,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 }}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-150 ${
                   active
-                    ? 'bg-[#1CC8FF] text-[#0B0D12] font-semibold shadow-xs'
+                    ? isLight
+                      ? 'bg-[#0284C7] text-white font-semibold shadow-xs'
+                      : 'bg-[#1CC8FF] text-[#0B0D12] font-semibold shadow-xs'
                     : isLight
-                    ? 'text-[#475569] hover:text-[#0B0D12]'
+                    ? 'text-[#475569] hover:text-[#0F172A]'
                     : 'text-[#9AA4B2] hover:text-[#F4F7FA]'
                 }`}
               >
@@ -269,23 +312,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="w-3.5 h-3.5 text-[#9AA4B2] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search
+            className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 ${
+              isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'
+            }`}
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter tools (UPSC, OCR, Diff)..."
-            className={`w-full pl-9 pr-8 py-2 rounded-xl border text-base sm:text-xs font-mono focus:outline-hidden focus:border-[#1CC8FF] ${
+            className={`w-full pl-9 pr-8 py-2 rounded-xl border text-base sm:text-xs font-mono focus:outline-hidden ${
               isLight
-                ? 'bg-white border-[#E2E8F0] text-[#0B0D12] placeholder-[#94A3B8]'
-                : 'bg-[#131722] border-[#222838] text-[#F4F7FA] placeholder-[#64748B]'
+                ? 'bg-white border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#0284C7]'
+                : 'bg-[#131722] border-[#222838] text-[#F4F7FA] placeholder-[#64748B] focus:border-[#1CC8FF]'
             }`}
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9AA4B2] hover:text-[#F4F7FA]"
+              className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${
+                isLight ? 'text-[#64748B] hover:text-[#0F172A]' : 'text-[#9AA4B2] hover:text-[#F4F7FA]'
+              }`}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -303,7 +352,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               onClick={() => onSelectTool(tool.id)}
               className={`text-left p-4 sm:p-5 rounded-2xl border transition-all duration-150 group flex flex-col justify-between gap-4 hover:-translate-y-0.5 ${
                 isLight
-                  ? 'bg-white border-[#E2E8F0] hover:border-[#1CC8FF] hover:shadow-[0_0_24px_rgba(28,200,255,0.14)]'
+                  ? 'bg-white border-[#CBD5E1] hover:border-[#0284C7] hover:shadow-[0_4px_20px_rgba(2,132,199,0.12)]'
                   : 'bg-[#131722] border-[#222838] hover:border-[#1CC8FF] hover:shadow-[0_0_24px_rgba(28,200,255,0.12)]'
               }`}
             >
@@ -312,7 +361,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <div
                     className={`p-2 rounded-xl border transition-colors ${
                       isLight
-                        ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0B0D12] group-hover:border-[#1CC8FF] group-hover:text-[#0284C7]'
+                        ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0284C7] group-hover:border-[#0284C7] group-hover:bg-[#0284C7]/10'
                         : 'bg-[#0B0D12] border-[#222838] text-[#1CC8FF] group-hover:border-[#1CC8FF]'
                     }`}
                   >
@@ -322,7 +371,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <span
                     className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold uppercase tracking-wider ${
                       isLight
-                        ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]'
+                        ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155]'
                         : 'bg-[#0B0D12] border-[#222838] text-[#9AA4B2]'
                     }`}
                   >
@@ -331,9 +380,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-sm sm:text-[15px] font-semibold tracking-tight text-[#0B0D12] dark:text-[#F4F7FA] group-hover:text-[#1CC8FF] transition-colors flex items-center justify-between">
+                  <h3
+                    className={`text-sm sm:text-[15px] font-semibold tracking-tight transition-colors flex items-center justify-between ${
+                      isLight
+                        ? 'text-[#0F172A] group-hover:text-[#0284C7]'
+                        : 'text-[#F4F7FA] group-hover:text-[#1CC8FF]'
+                    }`}
+                  >
                     <span>{tool.name}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-[#1CC8FF]" />
+                    <ArrowUpRight
+                      className={`w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ${
+                        isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'
+                      }`}
+                    />
                   </h3>
                   <p className={`text-xs mt-1 line-clamp-1 ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
                     {tool.tagline}
@@ -346,16 +405,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
       ) : (
         <div
           className={`py-12 px-6 text-center rounded-2xl border ${
-            isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#131722] border-[#222838]'
+            isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#131722] border-[#222838]'
           }`}
         >
-          <p className="text-xs font-mono text-[#9AA4B2]">
+          <p className={`text-xs font-mono ${isLight ? 'text-[#475569]' : 'text-[#9AA4B2]'}`}>
             No tools matched "{searchQuery}".
           </p>
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="mt-3 px-3 py-1.5 rounded-lg bg-[#1CC8FF] text-[#0B0D12] text-xs font-mono font-semibold"
+            className={`mt-3 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold ${
+              isLight ? 'bg-[#0284C7] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+            }`}
           >
             Reset Filter
           </button>

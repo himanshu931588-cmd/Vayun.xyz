@@ -18,6 +18,10 @@
     max-width: 100%;
     min-width: 320px;
   }
+  html.light body {
+    background-color: #F4F7FA;
+    color: #0F172A;
+  }
 }
 
 /* Touch targets & tap highlight removal */
@@ -42,7 +46,7 @@
 
 .bg-puzzle-light {
   background-color: #F4F7FA;
-  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h32v10a6 6 0 1 1 0 12v10H22a6 6 0 1 0-12 0H0V0zm32 32h32v32H42a6 6 0 1 1-12 0H32V42a6 6 0 1 0 0-10z' fill='none' stroke='%230B0D12' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h32v10a6 6 0 1 1 0 12v10H22a6 6 0 1 0-12 0H0V0zm32 32h32v32H42a6 6 0 1 1-12 0H32V42a6 6 0 1 0 0-10z' fill='none' stroke='%230284C7' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /* Blinking underscore animation for vayun.xyz_ */
@@ -67,6 +71,10 @@
 ::-webkit-scrollbar-thumb {
   background: #222838;
   border-radius: 3px;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
 }
 
 ::-webkit-scrollbar-thumb:hover {

@@ -173,9 +173,13 @@ export const CvPostureView: React.FC<CvPostureViewProps> = ({
                 <button
                   type="button"
                   onClick={handleRecalibrate}
-                  className="px-3.5 py-2.5 rounded-xl border border-[#222838] text-xs font-mono flex items-center gap-1.5 hover:border-[#1CC8FF]"
+                  className={`px-3.5 py-2.5 rounded-xl border text-xs font-mono flex items-center gap-1.5 ${
+                    isLight
+                      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
+                      : 'border-[#222838] hover:border-[#1CC8FF]'
+                  }`}
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#1CC8FF]" />
+                  <RotateCcw className={`w-3.5 h-3.5 ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`} />
                   <span>Recalibrate Upright</span>
                 </button>
               </>
@@ -192,13 +196,13 @@ export const CvPostureView: React.FC<CvPostureViewProps> = ({
             <div className={`p-3.5 rounded-xl border ${
               isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B0D12] border-[#222838]'
             }`}>
-              <div className="text-[10px] uppercase text-[#9AA4B2]">Posture Status</div>
+              <div className="text-[10px] uppercase text-[#64748B] dark:text-[#9AA4B2]">Posture Status</div>
               <div className={`text-sm font-bold mt-1 ${
                 postureStatus === 'Check Slouch'
                   ? 'text-[#E51A24]'
                   : postureStatus === 'Optimal'
-                  ? 'text-[#1CC8FF]'
-                  : 'text-[#9AA4B2]'
+                  ? isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'
+                  : 'text-[#64748B] dark:text-[#9AA4B2]'
               }`}>
                 {postureStatus}
               </div>
@@ -207,8 +211,8 @@ export const CvPostureView: React.FC<CvPostureViewProps> = ({
             <div className={`p-3.5 rounded-xl border ${
               isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B0D12] border-[#222838]'
             }`}>
-              <div className="text-[10px] uppercase text-[#9AA4B2]">Session / Score</div>
-              <div className="text-sm font-bold mt-1 text-[#F4F7FA]">
+              <div className="text-[10px] uppercase text-[#64748B] dark:text-[#9AA4B2]">Session / Score</div>
+              <div className={`text-sm font-bold mt-1 ${isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'}`}>
                 {mins}:{secs} • {postureScore}%
               </div>
             </div>

@@ -132,9 +132,11 @@ export const CvOcrView: React.FC<CvOcrViewProps> = ({
               onClick={() => setLanguage(lang)}
               className={`px-3 py-1.5 rounded-xl border text-xs font-mono transition-all ${
                 language === lang
-                  ? 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
+                  ? isLight
+                    ? 'bg-[#0284C7]/12 border-[#0284C7] text-[#0284C7] font-semibold'
+                    : 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
                   : isLight
-                  ? 'bg-white border-[#E2E8F0] text-[#475569]'
+                  ? 'bg-white border-[#CBD5E1] text-[#475569]'
                   : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
               }`}
             >
@@ -150,7 +152,11 @@ export const CvOcrView: React.FC<CvOcrViewProps> = ({
                   : 'Applicant: Priya Patel\nPhone: +91 9820112233\nEmail: priya@vayun.xyz\nPAN: BNZAA2318J\nCity: Bengaluru'
               )
             }
-            className="px-3 py-1.5 rounded-xl border border-[#222838] text-xs font-mono text-[#1CC8FF] hover:border-[#1CC8FF] flex items-center gap-1.5"
+            className={`px-3 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1.5 ${
+              isLight
+                ? 'bg-white border-[#CBD5E1] text-[#0284C7] hover:border-[#0284C7]'
+                : 'border-[#222838] text-[#1CC8FF] hover:border-[#1CC8FF]'
+            }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Load Sample Text</span>
@@ -185,7 +191,9 @@ export const CvOcrView: React.FC<CvOcrViewProps> = ({
           </label>
 
           {previewUrl && (
-            <div className="rounded-xl border border-[#222838] overflow-hidden bg-[#0B0D12] h-56 flex items-center justify-center">
+            <div className={`rounded-xl border overflow-hidden h-56 flex items-center justify-center ${
+              isLight ? 'border-[#CBD5E1] bg-[#F8FAFC]' : 'border-[#222838] bg-[#0B0D12]'
+            }`}>
               <img src={previewUrl} alt="OCR source" className="max-h-full max-w-full object-contain" />
             </div>
           )}
@@ -221,7 +229,11 @@ export const CvOcrView: React.FC<CvOcrViewProps> = ({
                 type="button"
                 onClick={handleDownload}
                 disabled={!extractedText}
-                className="px-3 py-1.5 rounded-lg border border-[#222838] text-xs font-mono flex items-center gap-1.5 disabled:opacity-40 hover:border-[#1CC8FF]"
+                className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 disabled:opacity-40 ${
+                  isLight
+                    ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
+                    : 'border-[#222838] hover:border-[#1CC8FF]'
+                }`}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>.TXT</span>

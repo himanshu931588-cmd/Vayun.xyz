@@ -220,9 +220,11 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
               onClick={() => applyExamPreset(p)}
               className={`px-3 py-1.5 rounded-xl border text-xs font-mono transition-all ${
                 activeExamId === p.id
-                  ? 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
+                  ? isLight
+                    ? 'bg-[#0284C7]/12 border-[#0284C7] text-[#0284C7] font-semibold'
+                    : 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
                   : isLight
-                  ? 'bg-white border-[#E2E8F0] text-[#475569] hover:border-[#1CC8FF]'
+                  ? 'bg-white border-[#CBD5E1] text-[#475569] hover:border-[#0284C7]'
                   : 'bg-[#131722] border-[#222838] text-[#9AA4B2] hover:border-[#1CC8FF]'
               }`}
             >
@@ -301,9 +303,11 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                 onClick={() => setFormat(fmt.id)}
                 className={`py-2 rounded-xl border text-xs font-mono transition-all ${
                   format === fmt.id
-                    ? 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
+                    ? isLight
+                      ? 'bg-[#0284C7]/12 border-[#0284C7] text-[#0284C7] font-semibold'
+                      : 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
                     : isLight
-                    ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569]'
+                    ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#475569]'
                     : 'bg-[#0B0D12] border-[#222838] text-[#9AA4B2]'
                 }`}
               >
@@ -333,13 +337,15 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
               isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B0D12] border-[#222838]'
             }`}>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                <span className="text-[#9AA4B2]">
+                <span className={isLight ? 'text-[#475569]' : 'text-[#9AA4B2]'}>
                   {formatFileBytes(primaryItem.file.size)} →{' '}
-                  <strong className="text-[#1CC8FF]">
+                  <strong className={isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}>
                     {formatFileBytes(primaryItem.result.compressedSize)}
                   </strong>
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#1CC8FF]/15 text-[#1CC8FF] font-semibold">
+                <span className={`px-2 py-0.5 rounded font-semibold ${
+                  isLight ? 'bg-[#0284C7]/12 text-[#0284C7]' : 'bg-[#1CC8FF]/15 text-[#1CC8FF]'
+                }`}>
                   -{primaryItem.result.savedPercent}% saved
                 </span>
               </div>
@@ -370,10 +376,14 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                       <img
                         src={item.result?.url || item.previewUrl}
                         alt={item.file.name}
-                        className="w-11 h-11 rounded-lg object-cover border border-[#222838] shrink-0"
+                        className={`w-11 h-11 rounded-lg object-cover border shrink-0 ${
+                          isLight ? 'border-[#CBD5E1]' : 'border-[#222838]'
+                        }`}
                       />
                     ) : (
-                      <div className="w-11 h-11 rounded-lg border border-[#222838] flex items-center justify-center shrink-0 text-[#1CC8FF]">
+                      <div className={`w-11 h-11 rounded-lg border flex items-center justify-center shrink-0 ${
+                        isLight ? 'border-[#CBD5E1] text-[#0284C7]' : 'border-[#222838] text-[#1CC8FF]'
+                      }`}>
                         <FileText className="w-5 h-5" />
                       </div>
                     )}
@@ -403,7 +413,9 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
-                      className="p-1.5 rounded-lg border border-[#222838] text-[#9AA4B2] hover:text-[#E51A24]"
+                      className={`p-1.5 rounded-lg border hover:text-[#E51A24] ${
+                        isLight ? 'border-[#CBD5E1] text-[#64748B]' : 'border-[#222838] text-[#9AA4B2]'
+                      }`}
                       title="Remove"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -413,7 +425,9 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
               ))}
             </div>
           ) : (
-            <div className="h-56 rounded-xl border border-dashed border-[#222838] flex items-center justify-center text-xs font-mono text-[#9AA4B2] text-center p-6">
+            <div className={`h-56 rounded-xl border border-dashed flex items-center justify-center text-xs font-mono text-center p-6 ${
+              isLight ? 'border-[#CBD5E1] bg-[#F8FAFC] text-[#64748B]' : 'border-[#222838] text-[#9AA4B2]'
+            }`}>
               Select an exam preset & drop files on the left for instant KB compression preview.
             </div>
           )}
@@ -426,9 +440,13 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                   type="button"
                   onClick={handleExportPdf}
                   disabled={isExportingPdf}
-                  className="px-3 py-2 rounded-xl border border-[#222838] hover:border-[#1CC8FF] text-xs font-mono flex items-center gap-1.5"
+                  className={`px-3 py-2 rounded-xl border text-xs font-mono flex items-center gap-1.5 ${
+                    isLight
+                      ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
+                      : 'border-[#222838] hover:border-[#1CC8FF]'
+                  }`}
                 >
-                  <FileDown className="w-3.5 h-3.5 text-[#1CC8FF]" />
+                  <FileDown className={`w-3.5 h-3.5 ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`} />
                   <span>{isExportingPdf ? 'Building...' : 'Export Low-KB PDF'}</span>
                 </button>
               )}
@@ -437,9 +455,13 @@ export const MbToKbView: React.FC<MbToKbViewProps> = ({
                   type="button"
                   onClick={handleDownloadZip}
                   disabled={isExportingZip}
-                  className="px-3 py-2 rounded-xl border border-[#222838] hover:border-[#1CC8FF] text-xs font-mono flex items-center gap-1.5"
+                  className={`px-3 py-2 rounded-xl border text-xs font-mono flex items-center gap-1.5 ${
+                    isLight
+                      ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
+                      : 'border-[#222838] hover:border-[#1CC8FF]'
+                  }`}
                 >
-                  <FileArchive className="w-3.5 h-3.5 text-[#1CC8FF]" />
+                  <FileArchive className={`w-3.5 h-3.5 ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`} />
                   <span>{isExportingZip ? 'Zipping...' : 'Download All (.zip)'}</span>
                 </button>
               )}

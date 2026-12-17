@@ -100,10 +100,14 @@ export const DevDiffView: React.FC<DevDiffViewProps> = ({
       presets={
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <span className={`px-2.5 py-1 rounded-lg border ${
+              isLight ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+            }`}>
               +{addedCount} added
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[#E51A24]/15 text-[#FF6B73] border border-[#E51A24]/30">
+            <span className={`px-2.5 py-1 rounded-lg border ${
+              isLight ? 'bg-red-50 text-red-700 border-red-200' : 'bg-[#E51A24]/15 text-[#FF6B73] border-[#E51A24]/30'
+            }`}>
               -{removedCount} removed
             </span>
           </div>
@@ -114,9 +118,11 @@ export const DevDiffView: React.FC<DevDiffViewProps> = ({
                 setLeftText(rightText);
                 setRightText(leftText);
               }}
-              className="px-3 py-1.5 rounded-xl border border-[#222838] flex items-center gap-1.5 hover:border-[#1CC8FF]"
+              className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 ${
+                isLight ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]' : 'border-[#222838] hover:border-[#1CC8FF]'
+              }`}
             >
-              <ArrowLeftRight className="w-3.5 h-3.5 text-[#1CC8FF]" />
+              <ArrowLeftRight className={`w-3.5 h-3.5 ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`} />
               <span>Swap Inputs</span>
             </button>
             <button
@@ -125,7 +131,9 @@ export const DevDiffView: React.FC<DevDiffViewProps> = ({
                 setLeftText(SAMPLE_LEFT);
                 setRightText(SAMPLE_RIGHT);
               }}
-              className="px-3 py-1.5 rounded-xl border border-[#222838] flex items-center gap-1.5 text-[#1CC8FF] hover:border-[#1CC8FF]"
+              className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 ${
+                isLight ? 'bg-white border-[#CBD5E1] text-[#0284C7] hover:border-[#0284C7]' : 'border-[#222838] text-[#1CC8FF] hover:border-[#1CC8FF]'
+              }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Sample</span>
@@ -190,9 +198,9 @@ export const DevDiffView: React.FC<DevDiffViewProps> = ({
                 key={idx}
                 className={`px-2.5 py-1 rounded flex items-start gap-2.5 ${
                   line.type === 'add'
-                    ? 'bg-emerald-500/15 text-emerald-300'
+                    ? isLight ? 'bg-emerald-50 text-emerald-800' : 'bg-emerald-500/15 text-emerald-300'
                     : line.type === 'remove'
-                    ? 'bg-[#E51A24]/15 text-[#FF6B73]'
+                    ? isLight ? 'bg-red-50 text-red-700' : 'bg-[#E51A24]/15 text-[#FF6B73]'
                     : isLight
                     ? 'text-[#334155]'
                     : 'text-[#9AA4B2]'

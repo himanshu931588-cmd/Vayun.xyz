@@ -117,9 +117,11 @@ export const DevRegexView: React.FC<DevRegexViewProps> = ({
               }}
               className={`px-3 py-1.5 rounded-xl border text-xs font-mono transition-all ${
                 pattern === p.pattern
-                  ? 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
+                  ? isLight
+                    ? 'bg-[#0284C7]/12 border-[#0284C7] text-[#0284C7] font-semibold'
+                    : 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
                   : isLight
-                  ? 'bg-white border-[#E2E8F0] text-[#475569]'
+                  ? 'bg-white border-[#CBD5E1] text-[#475569]'
                   : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
               }`}
             >
@@ -179,7 +181,7 @@ export const DevRegexView: React.FC<DevRegexViewProps> = ({
       rightPane={
         <div className="space-y-3 flex flex-col h-full">
           <div className="flex items-center justify-between text-xs font-mono">
-            <span className="text-[#1CC8FF] font-semibold">
+            <span className={`font-semibold ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}>
               {matches.length} Match{matches.length === 1 ? '' : 'es'} Found
             </span>
             <button
@@ -210,7 +212,11 @@ export const DevRegexView: React.FC<DevRegexViewProps> = ({
                 {matches.map((m, idx) => (
                   <span
                     key={idx}
-                    className="px-2 py-0.5 rounded bg-[#1CC8FF]/15 text-[#1CC8FF] border border-[#1CC8FF]/30 text-xs font-mono"
+                    className={`px-2 py-0.5 rounded border text-xs font-mono ${
+                      isLight
+                        ? 'bg-[#0284C7]/10 text-[#0284C7] border-[#0284C7]/30'
+                        : 'bg-[#1CC8FF]/15 text-[#1CC8FF] border-[#1CC8FF]/30'
+                    }`}
                   >
                     {m}
                   </span>

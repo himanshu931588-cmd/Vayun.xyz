@@ -330,7 +330,13 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-[#222838] bg-[#131722] text-[10px] font-mono text-[#9AA4B2]">
+            <span
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-mono ${
+                isLight
+                  ? 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569]'
+                  : 'border-[#222838] bg-[#131722] text-[#9AA4B2]'
+              }`}
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24]" />
               LOCALHOST
             </span>
@@ -338,7 +344,7 @@ export function App() {
               type="button"
               onClick={() => setIsCommandPaletteOpen(true)}
               className={`p-2 rounded-xl border ${
-                isLight ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0B0D12]' : 'bg-[#131722] border-[#222838] text-[#1CC8FF]'
+                isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0284C7]' : 'bg-[#131722] border-[#222838] text-[#1CC8FF]'
               }`}
               aria-label="Quick Search"
             >

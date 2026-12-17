@@ -40,7 +40,7 @@ export const SplitWorkspace: React.FC<SplitWorkspaceProps> = ({
             onClick={onBack}
             className={`p-2 rounded-xl border transition-all duration-150 shrink-0 ${
               isLight
-                ? 'bg-white border-[#E2E8F0] text-[#0B0D12] hover:border-[#1CC8FF]'
+                ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
                 : 'bg-[#131722] border-[#222838] text-[#F4F7FA] hover:border-[#1CC8FF]'
             }`}
             title="Back to Bento Home"
@@ -50,13 +50,13 @@ export const SplitWorkspace: React.FC<SplitWorkspaceProps> = ({
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#0B0D12] dark:text-[#F4F7FA]">
+              <h1 className={`text-lg sm:text-xl font-bold tracking-tight ${isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'}`}>
                 {title}
               </h1>
               <span
                 className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider border ${
                   isLight
-                    ? 'bg-[#1CC8FF]/10 border-[#1CC8FF]/40 text-[#0369A1]'
+                    ? 'bg-[#0284C7]/10 border-[#0284C7]/35 text-[#0369A1]'
                     : 'bg-[#1CC8FF]/10 border-[#1CC8FF]/30 text-[#1CC8FF]'
                 }`}
               >

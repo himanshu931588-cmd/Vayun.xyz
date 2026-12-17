@@ -155,9 +155,11 @@ export const CvFaceCropView: React.FC<CvFaceCropViewProps> = ({
               onClick={() => setPresetId(p.id)}
               className={`px-3 py-1.5 rounded-xl border text-xs font-mono transition-all ${
                 presetId === p.id
-                  ? 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
+                  ? isLight
+                    ? 'bg-[#0284C7]/12 border-[#0284C7] text-[#0284C7] font-semibold'
+                    : 'bg-[#1CC8FF]/15 border-[#1CC8FF] text-[#1CC8FF] font-semibold'
                   : isLight
-                  ? 'bg-white border-[#E2E8F0] text-[#475569]'
+                  ? 'bg-white border-[#CBD5E1] text-[#475569]'
                   : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
               }`}
             >
@@ -289,7 +291,9 @@ export const CvFaceCropView: React.FC<CvFaceCropViewProps> = ({
               </div>
             </>
           ) : (
-            <div className="h-64 sm:h-80 rounded-xl border border-dashed border-[#222838] flex items-center justify-center text-xs font-mono text-[#9AA4B2] text-center p-6">
+            <div className={`h-64 sm:h-80 rounded-xl border border-dashed flex items-center justify-center text-xs font-mono text-center p-6 ${
+              isLight ? 'border-[#CBD5E1] bg-[#F8FAFC] text-[#64748B]' : 'border-[#222838] text-[#9AA4B2]'
+            }`}>
               Upload a portrait photo on the left to preview live {activePreset.w}×{activePreset.h} crop.
             </div>
           )}
