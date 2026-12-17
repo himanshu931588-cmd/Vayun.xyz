@@ -28,13 +28,13 @@ import {
   Minimize2,
   Sparkles,
   Presentation,
+  Monitor,
   ArrowUpRight
 } from 'lucide-react';
 import { ToolId } from '../../types';
 import { TOOLS } from '../../utils/toolsData';
 import { BlenderCyberStage } from './BlenderCyberStage';
 import { VayunLogo } from '../common/VayunLogo';
-import { VayunWordmark } from '../common/VayunWordmark';
 
 interface HomeViewProps {
   onSelectTool: (id: ToolId) => void;
@@ -76,6 +76,7 @@ function renderBentoIcon(iconName: string, className = 'w-4 h-4') {
     case 'BrainCircuit': return <BrainCircuit className={className} />;
     case 'Minimize2': return <Minimize2 className={className} />;
     case 'Presentation': return <Presentation className={className} />;
+    case 'Monitor': return <Monitor className={className} />;
     default: return <Sparkles className={className} />;
   }
 }
@@ -98,6 +99,7 @@ function getQuickTag(tool: (typeof TOOLS)[number]): string {
 }
 
 const PRIORITY_ORDER: ToolId[] = [
+  'vayun-skydive',
   'mb-to-kb',
   'cv-scanner',
   'cv-ocr',
@@ -114,8 +116,7 @@ const PRIORITY_ORDER: ToolId[] = [
   'dev-regex',
   'clean-csv',
   'vayun-convert',
-  'vayun-flow',
-  'invoice-maker'
+  'vayun-flow'
 ];
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -175,27 +176,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
           {/* Left Command Pitch + Quick Drop Box */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5">
-                  <VayunLogo size={32} />
-                  <VayunWordmark height={18} theme={theme} />
-                </div>
+            <div className="space-y-3.5">
+              <div className="flex flex-wrap items-center gap-3.5">
+                <VayunLogo size={64} variant="full" className="rounded-2xl" />
 
-                <div
-                  className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[10px] font-mono uppercase tracking-wider font-semibold ${
-                    isLight
-                      ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]'
-                      : 'border-[#222838] bg-[#0B0D12] text-[#9AA4B2]'
-                  }`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24] animate-pulse" />
-                  <span>LOCALHOST • 100% OFFLINE</span>
+                <div className="space-y-1.5 min-w-0">
+                  <div className="font-display font-bold text-2xl sm:text-[28px] tracking-tight leading-none flex items-baseline">
+                    <span className={isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'}>vayun.xyz</span>
+                    <span className={`animate-cursor-blink ml-[1px] font-mono ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}>_</span>
+                  </div>
+
+                  <div
+                    className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11px] font-mono uppercase tracking-wider font-semibold ${
+                      isLight
+                        ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]'
+                        : 'border-[#222838] bg-[#0B0D12] text-[#9AA4B2]'
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24] animate-pulse" />
+                    <span>LOCALHOST • 100% OFFLINE</span>
+                  </div>
                 </div>
               </div>
 
               <h1
-                className={`text-2xl sm:text-3xl lg:text-[2.1rem] font-bold tracking-tight leading-[1.15] ${
+                className={`font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-bold tracking-tight leading-[1.12] ${
                   isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'
                 }`}
               >
@@ -206,7 +211,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </h1>
 
               <p
-                className={`text-xs sm:text-sm leading-relaxed max-w-xl ${
+                className={`text-sm sm:text-base leading-relaxed max-w-xl ${
                   isLight ? 'text-[#475569]' : 'text-[#9AA4B2]'
                 }`}
               >
@@ -248,14 +253,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
               <div className="min-w-0">
                 <div
-                  className={`text-xs font-semibold truncate ${
+                  className={`text-sm font-semibold truncate ${
                     isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'
                   }`}
                 >
                   Drop any PDF, Photo, CSV, or JSON
                 </div>
                 <div
-                  className={`text-[11px] font-mono mt-0.5 truncate ${
+                  className={`text-xs font-mono mt-0.5 truncate ${
                     isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'
                   }`}
                 >
@@ -304,7 +309,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   setFilter(tab.id);
                   setSearchQuery('');
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-150 ${
+                className={`px-4 py-2 rounded-lg text-[13px] sm:text-sm font-medium whitespace-nowrap transition-all duration-150 ${
                   active
                     ? isLight
                       ? 'bg-[#0284C7] text-white font-semibold shadow-xs'
@@ -331,7 +336,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter tools (UPSC, OCR, Diff)..."
-            className={`w-full pl-9 pr-8 py-2 rounded-xl border text-base sm:text-xs font-mono focus:outline-hidden ${
+            className={`w-full pl-9 pr-8 py-2.5 rounded-xl border text-base sm:text-sm font-mono focus:outline-hidden ${
               isLight
                 ? 'bg-white border-[#CBD5E1] text-[#0F172A] placeholder-[#94A3B8] focus:border-[#0284C7]'
                 : 'bg-[#131722] border-[#222838] text-[#F4F7FA] placeholder-[#64748B] focus:border-[#1CC8FF]'
@@ -390,7 +395,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                 <div>
                   <h3
-                    className={`text-sm sm:text-[15px] font-semibold tracking-tight transition-colors flex items-center justify-between ${
+                    className={`font-display text-base sm:text-[17px] font-semibold tracking-tight transition-colors flex items-center justify-between ${
                       isLight
                         ? 'text-[#0F172A] group-hover:text-[#0284C7]'
                         : 'text-[#F4F7FA] group-hover:text-[#1CC8FF]'
@@ -398,12 +403,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   >
                     <span>{tool.name}</span>
                     <ArrowUpRight
-                      className={`w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity ${
+                      className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${
                         isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'
                       }`}
                     />
                   </h3>
-                  <p className={`text-xs mt-1 line-clamp-1 ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
+                  <p className={`text-[13px] leading-snug mt-1.5 line-clamp-2 ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
                     {tool.tagline}
                   </p>
                 </div>

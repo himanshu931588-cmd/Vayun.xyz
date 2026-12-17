@@ -39,10 +39,10 @@ export const Footer: React.FC<FooterProps> = ({
   const headingClass = `font-mono text-xs uppercase tracking-wider mb-3 flex items-center gap-1.5 font-semibold ${
     isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'
   }`;
-  const linkClass = `transition-colors duration-150 flex items-center gap-1.5 ${
+  const linkClass = `text-[13px] transition-colors duration-150 flex items-center gap-1.5 ${
     isLight ? 'text-[#475569] hover:text-[#0284C7]' : 'text-[#9AA4B2] hover:text-[#1CC8FF]'
   }`;
-  const accentLinkClass = `transition-colors duration-150 flex items-center gap-1.5 font-medium ${
+  const accentLinkClass = `text-[13px] transition-colors duration-150 flex items-center gap-1.5 font-medium ${
     isLight ? 'text-[#0284C7] hover:text-[#0369A1]' : 'text-[#1CC8FF] hover:text-[#6EE7FF]'
   }`;
 
@@ -57,8 +57,8 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 sm:gap-8">
           <div className="col-span-2 sm:col-span-3 md:col-span-2 space-y-3">
-            <BrandLockup theme={theme} />
-            <p className={`text-xs leading-relaxed max-w-sm ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
+            <BrandLockup theme={theme} large />
+            <p className={`text-[13px] leading-relaxed max-w-sm ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
               100% offline privacy utility suite for Indian students, developers, and corporate teams. Everything executes locally in browser RAM — zero uploads, zero login, zero ads.
             </p>
 
@@ -108,13 +108,18 @@ export const Footer: React.FC<FooterProps> = ({
             </div>
           </div>
 
-          {/* Computer Vision Studio */}
+          {/* Computer Vision & Desktop Studio */}
           <div>
             <h4 className={headingClass}>
               <Camera className="w-3.5 h-3.5 text-[#1CC8FF] shrink-0" />
-              CV Studio
+              Vision & Desktop
             </h4>
             <ul className="space-y-2 text-xs">
+              <li>
+                <button onClick={() => onSelectTool('vayun-skydive')} className={accentLinkClass}>
+                  Skydive (Win / macOS)
+                </button>
+              </li>
               <li>
                 <button onClick={() => onSelectTool('cv-scanner')} className={linkClass}>
                   Document Scanner

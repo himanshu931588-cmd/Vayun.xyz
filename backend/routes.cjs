@@ -6,6 +6,7 @@
 const db = require('./database.cjs');
 const logger = require('./logger.cjs');
 const { generateToken, verifyToken } = require('./crypto.cjs');
+const skydive = require('./skydive.cjs');
 
 // Simple In-Memory Rate Limiting (Sliding Window per IP)
 const rateLimitMap = new Map();
@@ -247,6 +248,73 @@ async function handleApiRequest(req, res) {
     const backup = db.createBackup();
     logger.info('DATABASE_BACKUP_CREATED', { backupDir: backup.backupDir });
     sendJson(res, 200, { success: true, backup });
+    return true;
+  }
+
+  // 10. Local Free Models Discovery & Inference Bridge (Ollama / LM Studio / llama.cpp / Built-in)
+  if (pathname === '/api/local-models' && method === 'GET') {
+    try {
+      const info = await skydive.discoverLocalRuntimes();
+      sendJson(res, 200, info);
+    } catch (err) {
+      sendJson(res, 500, { error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/local-models/chat' && method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const result = await skydive.chatWithLocalModel(body);
+      sendJson(res, 200, { success: true, ...result });
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
+    }
+    return true;
+  }
+
+  // 11. Vayun Skydive: Windows & macOS Desktop Action Engine
+  if (pathname === '/api/skydive/plan' && method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const plan = await skydive.planSkydiveActions(body.command || '', body.modelId);
+      sendJson(res, 200, { success: true, ...plan });
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/execute' && method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const result = await skydive.executeSkydiveStep(body.step || body);
+      sendJson(res, 200, { success: true, ...result });
+    } catch (err) {
+      sendJson(res, 400, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/screen' && method === 'GET') {
+    try {
+      const result = await skydive.executeSkydiveStep({ type: 'capture_screen' });
+      sendJson(res, 200, { success: true, ...result });
+    } catch (err) {
+      sendJson(res, 500, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/installer' && method === 'GET') {
+    const targetOs = urlObj.searchParams.get('os') === 'mac' ? 'mac' : 'windows';
+    const modelsParam = urlObj.searchParams.get('models');
+    const modelsList = modelsParam ? modelsParam.split(',').filter(Boolean) : undefined;
+    const script = skydive.getCompanionInstallerScript(targetOs, modelsList);
+    res.setHeader('Content-Type', script.mime);
+    res.setHeader('Content-Disposition', `attachment; filename="${script.filename}"`);
+    res.statusCode = 200;
+    res.end(script.content);
     return true;
   }
 

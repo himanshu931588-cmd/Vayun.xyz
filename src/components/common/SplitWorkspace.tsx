@@ -50,11 +50,11 @@ export const SplitWorkspace: React.FC<SplitWorkspaceProps> = ({
 
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className={`text-lg sm:text-xl font-bold tracking-tight ${isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'}`}>
+              <h1 className={`font-display text-xl sm:text-2xl font-bold tracking-tight ${isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'}`}>
                 {title}
               </h1>
               <span
-                className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider border ${
+                className={`px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider border ${
                   isLight
                     ? 'bg-[#0284C7]/10 border-[#0284C7]/35 text-[#0369A1]'
                     : 'bg-[#1CC8FF]/10 border-[#1CC8FF]/30 text-[#1CC8FF]'
@@ -63,7 +63,7 @@ export const SplitWorkspace: React.FC<SplitWorkspaceProps> = ({
                 {badge}
               </span>
             </div>
-            <p className={`text-xs mt-0.5 ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
+            <p className={`text-sm mt-1 ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
               {subtitle}
             </p>
           </div>

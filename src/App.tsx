@@ -26,6 +26,7 @@ import { CvPostureView } from './components/vision/CvPostureView';
 import { DevFormatterView } from './components/developer/DevFormatterView';
 import { DevDiffView } from './components/developer/DevDiffView';
 import { DevRegexView } from './components/developer/DevRegexView';
+import { SkydiveAgentView } from './components/ai/SkydiveAgentView';
 
 // Developer Flow & Viva Suite (Flagship)
 import { VayunFlowView } from './components/flow/VayunFlowView';
@@ -133,6 +134,7 @@ export function App() {
           setSelectedCategory('convert');
         } else if (
           [
+            'vayun-skydive',
             'cv-scanner', 'cv-ocr', 'cv-face-crop', 'cv-redactor', 'cv-posture',
             'dev-formatter', 'dev-diff', 'dev-regex',
             'mb-to-kb', 'compress-pdf', 'merge-pdf', 'split-pdf', 'image-to-pdf', 'resume-builder',
@@ -365,6 +367,14 @@ export function App() {
               onOpenSupport={() => setIsSupportOpen(true)}
               onOpenExtension={() => setIsExtensionOpen(true)}
               onOpenHelpdesk={() => setIsHelpdeskOpen(true)}
+              theme={theme}
+            />
+          )}
+
+          {/* Vayun Skydive Desktop Action Agent */}
+          {currentTool === 'vayun-skydive' && (
+            <SkydiveAgentView
+              onBack={() => handleSelectTool('home')}
               theme={theme}
             />
           )}

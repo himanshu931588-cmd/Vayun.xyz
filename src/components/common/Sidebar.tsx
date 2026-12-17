@@ -26,6 +26,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LayoutGrid,
+  Monitor,
   X
 } from 'lucide-react';
 import { ToolId } from '../../types';
@@ -192,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onCloseMobile();
           }}
           title="Quick Search (Ctrl + K)"
-          className={`w-full px-2.5 py-2 rounded-xl border text-xs font-mono flex items-center ${
+          className={`w-full px-3 py-2.5 rounded-xl border text-[13px] font-mono flex items-center ${
             compact ? 'justify-center' : 'justify-between'
           } transition-all duration-150 ${
             isLight
@@ -216,12 +217,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      {/* Home Button */}
-      <div className="px-3 pb-1">
+      {/* Home & Skydive Desktop Agent Buttons */}
+      <div className="px-3 pb-1 space-y-1">
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className={`w-full px-2.5 py-2 rounded-xl text-xs font-medium flex items-center ${
+          className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-medium flex items-center ${
             compact ? 'justify-center' : 'gap-2.5'
           } transition-all duration-150 ${
             currentTool === 'home'
@@ -237,6 +238,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <LayoutGrid className="w-4 h-4 shrink-0" />
           {!compact && <span>Bento Home</span>}
         </button>
+
+        <button
+          type="button"
+          onClick={() => handleNav('vayun-skydive')}
+          className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-medium flex items-center ${
+            compact ? 'justify-center' : 'justify-between gap-2'
+          } transition-all duration-150 ${
+            currentTool === 'vayun-skydive'
+              ? isLight
+                ? 'bg-[#0284C7]/12 text-[#0284C7] border border-[#0284C7]/40 font-semibold'
+                : 'bg-[#1CC8FF]/12 text-[#1CC8FF] border border-[#1CC8FF]/35 font-semibold'
+              : isLight
+              ? 'bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
+              : 'bg-[#131722] border border-[#222838] text-[#F4F7FA] hover:border-[#1CC8FF]'
+          }`}
+          title="Vayun Skydive — Windows & macOS Desktop Action Agent"
+        >
+          <span className="flex items-center gap-2.5 min-w-0">
+            <Monitor className={`w-4 h-4 shrink-0 ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`} />
+            {!compact && <span className="truncate">Skydive Win/Mac</span>}
+          </span>
+          {!compact && (
+            <span className="px-1.5 py-0.5 rounded bg-[#E51A24] text-white text-[9px] font-mono font-bold shrink-0">
+              NEW
+            </span>
+          )}
+        </button>
       </div>
 
       {/* 3 Collapsible Tool Groups */}
@@ -249,7 +277,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.id)}
-                  className={`w-full px-2 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider font-semibold transition-colors ${
+                  className={`w-full px-2 py-1 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider font-semibold transition-colors ${
                     isLight ? 'text-[#64748B] hover:text-[#0B0D12]' : 'text-[#9AA4B2] hover:text-[#F4F7FA]'
                   }`}
                 >
@@ -273,7 +301,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         type="button"
                         onClick={() => handleNav(item.id)}
                         title={item.label}
-                        className={`w-full px-2.5 py-2 rounded-xl text-xs flex items-center ${
+                        className={`w-full px-3 py-2 rounded-xl text-[13px] flex items-center ${
                           compact ? 'justify-center' : 'gap-2.5'
                         } transition-all duration-150 ${
                           active
@@ -307,7 +335,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={onToggleTheme}
           title={isLight ? 'Switch to Obsidian Dark Mode' : 'Switch to Clean Light Mode'}
-          className={`w-full px-2.5 py-2 rounded-xl border text-xs font-mono flex items-center ${
+          className={`w-full px-3 py-2.5 rounded-xl border text-[13px] font-mono flex items-center ${
             compact ? 'justify-center' : 'justify-between'
           } transition-all duration-150 ${
             isLight
@@ -328,7 +356,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={onClearTempFiles}
           title="Clear local session & cached temp files"
-          className={`w-full px-2.5 py-2 rounded-xl border text-xs font-mono flex items-center ${
+          className={`w-full px-3 py-2.5 rounded-xl border text-[13px] font-mono flex items-center ${
             compact ? 'justify-center' : 'gap-2'
           } transition-all duration-150 ${
             isLight

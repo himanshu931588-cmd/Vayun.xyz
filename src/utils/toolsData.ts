@@ -1,6 +1,19 @@
 import { ToolMeta } from '../types';
 
 export const TOOLS: ToolMeta[] = [
+  {
+    id: 'vayun-skydive',
+    name: 'Vayun Skydive (Win / macOS)',
+    tagline: 'Speak or type commands to control Windows & macOS apps with 13 free local models.',
+    category: 'vision',
+    categoryName: 'Desktop Action Agent',
+    badge: 'Skydive • Free LLMs',
+    icon: 'Monitor',
+    description: 'Turn voice or text into real-time Windows & macOS desktop actions, live screen overlays, and local inference with Ollama, LM Studio, Llama 3.2, DeepSeek R1, Qwen 2.5 & Gemma 3.',
+    seoSlug: 'vayun-skydive-desktop-agent',
+    popular: true,
+    keywords: ['skydive', 'windows', 'macos', 'mac', 'desktop agent', 'ollama', 'lm studio', 'llama', 'deepseek', 'qwen', 'gemma', 'voice', 'local llm', 'free models']
+  },
   // PDF & Exam Toolkit (Primary Highlight)
   {
     id: 'mb-to-kb',

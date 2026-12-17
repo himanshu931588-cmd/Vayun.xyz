@@ -1,5 +1,6 @@
 export type ToolId = 
   | 'home'
+  | 'vayun-skydive'
   // Computer Vision Studio
   | 'cv-scanner'
   | 'cv-ocr'
