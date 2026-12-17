@@ -57,7 +57,7 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 sm:gap-8">
           <div className="col-span-2 sm:col-span-3 md:col-span-2 space-y-3">
-            <BrandLockup theme={theme} compact />
+            <BrandLockup theme={theme} />
             <p className={`text-xs leading-relaxed max-w-sm ${isLight ? 'text-[#64748B]' : 'text-[#9AA4B2]'}`}>
               100% offline privacy utility suite for Indian students, developers, and corporate teams. Everything executes locally in browser RAM — zero uploads, zero login, zero ads.
             </p>

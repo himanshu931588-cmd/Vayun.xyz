@@ -33,6 +33,8 @@ import {
 import { ToolId } from '../../types';
 import { TOOLS } from '../../utils/toolsData';
 import { BlenderCyberStage } from './BlenderCyberStage';
+import { VayunLogo } from '../common/VayunLogo';
+import { VayunWordmark } from '../common/VayunWordmark';
 
 interface HomeViewProps {
   onSelectTool: (id: ToolId) => void;
@@ -174,15 +176,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Left Command Pitch + Quick Drop Box */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
             <div className="space-y-3">
-              <div
-                className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[10px] font-mono uppercase tracking-wider font-semibold ${
-                  isLight
-                    ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]'
-                    : 'border-[#222838] bg-[#0B0D12] text-[#9AA4B2]'
-                }`}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24] animate-pulse" />
-                <span>SYS://LOCALHOST • 100% OFFLINE • ZERO LOGIN</span>
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <VayunLogo size={32} />
+                  <VayunWordmark height={18} theme={theme} />
+                </div>
+
+                <div
+                  className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[10px] font-mono uppercase tracking-wider font-semibold ${
+                    isLight
+                      ? 'border-[#CBD5E1] bg-[#F1F5F9] text-[#334155]'
+                      : 'border-[#222838] bg-[#0B0D12] text-[#9AA4B2]'
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24] animate-pulse" />
+                  <span>LOCALHOST • 100% OFFLINE</span>
+                </div>
               </div>
 
               <h1

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Box, Layers, Terminal, Cpu, Shield } from 'lucide-react';
 import blenderCyberDark from '../../assets/blender-cyber-dark.jpg';
 import blenderCyberLight from '../../assets/blender-cyber-light.jpg';
+import { VayunLogo } from '../common/VayunLogo';
 
 interface BlenderCyberStageProps {
   theme: 'dark' | 'light';
@@ -242,14 +243,15 @@ export const BlenderCyberStage: React.FC<BlenderCyberStageProps> = ({ theme }) =
       {/* Top Blender / Hacker Viewport Bar */}
       <div className="relative z-10 p-3 sm:p-3.5 flex items-center justify-between gap-2">
         <div
-          className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono flex items-center gap-2 backdrop-blur-md ${
+          className={`px-2 py-1 rounded-lg border text-[10px] font-mono flex items-center gap-2 backdrop-blur-md ${
             isLight
               ? 'bg-white/85 border-[#CBD5E1] text-[#0F172A]'
               : 'bg-[#0B0D12]/80 border-[#222838] text-[#F4F7FA]'
           }`}
         >
-          <span className="w-2 h-2 rounded-full bg-[#E51A24] animate-pulse" />
-          <span className="font-semibold">0x01 // CORE.BLEND</span>
+          <VayunLogo size={18} />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#E51A24] animate-pulse" />
+          <span className="font-semibold">VAYUN // CORE.BLEND</span>
         </div>
 
         {/* Viewport Shader Switcher */}

@@ -1,4 +1,5 @@
 import React from 'react';
+import logoImg from '../../assets/logo.png';
 
 interface VayunLogoProps {
   size?: number | string;
@@ -8,24 +9,26 @@ interface VayunLogoProps {
 }
 
 export const VayunLogo: React.FC<VayunLogoProps> = ({
-  size = 28,
+  size = 30,
   className = '',
   variant = 'squircle',
-  alt = 'Vayun'
+  alt = 'vayun.xyz_'
 }) => {
   const dimension = typeof size === 'number' ? `${size}px` : size;
 
   return (
-    <div 
-      className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden ${
-        variant === 'squircle' ? 'rounded-lg shadow-xs border border-black/10 dark:border-white/15' : ''
+    <div
+      className={`relative inline-flex items-center justify-center shrink-0 overflow-hidden bg-white ${
+        variant === 'squircle'
+          ? 'rounded-[24%] shadow-sm border border-[#CBD5E1] dark:border-white/20'
+          : ''
       } ${className}`}
       style={{ width: dimension, height: dimension }}
     >
       <img
-        src="/logo.png"
+        src={logoImg}
         alt={alt}
-        className="w-full h-full object-cover select-none"
+        className="w-full h-full object-cover scale-[1.18] select-none pointer-events-none"
         loading="eager"
       />
     </div>

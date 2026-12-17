@@ -1,4 +1,6 @@
 import React from 'react';
+import { VayunLogo } from './VayunLogo';
+import { VayunWordmark } from './VayunWordmark';
 
 interface BrandLockupProps {
   theme?: 'dark' | 'light';
@@ -17,37 +19,23 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2.5 group text-left select-none focus:outline-hidden"
+      className="flex items-center gap-2.5 group text-left select-none focus:outline-hidden min-w-0"
       title="vayun.xyz_ Home"
     >
-      {/* Signature Crimson + Cyan Modular V-Mark Badge */}
-      <div className="relative w-7 h-7 rounded-lg bg-[#E51A24] flex items-center justify-center shrink-0 shadow-sm border border-white/15 overflow-hidden">
-        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none">
-          <path
-            d="M4.5 6L11.5 18.5L15.2 12L19.5 6"
-            stroke="#1CC8FF"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M11.5 18.5L15 11.5"
-            stroke="#FFFFFF"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </svg>
+      <div
+        className={`rounded-[26%] p-[1px] transition-all duration-150 shrink-0 ${
+          isLight
+            ? 'group-hover:shadow-[0_0_12px_rgba(2,132,199,0.28)]'
+            : 'group-hover:shadow-[0_0_14px_rgba(28,200,255,0.35)]'
+        }`}
+      >
+        <VayunLogo size={28} />
       </div>
 
       {!compact && (
-        <span
-          className={`font-mono font-bold text-[15px] tracking-tight flex items-baseline ${
-            isLight ? 'text-[#0B0D12]' : 'text-[#F4F7FA]'
-          }`}
-        >
-          <span>vayun.xyz</span>
-          <span className="text-[#1CC8FF] animate-cursor-blink ml-[1px]">_</span>
-        </span>
+        <div className="flex items-center min-w-0 overflow-hidden">
+          <VayunWordmark height={18} theme={theme} />
+        </div>
       )}
     </button>
   );
