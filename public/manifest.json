@@ -1,23 +1,17 @@
 {
-  "short_name": "Vayun",
-  "name": "Vayun.xyz — Zero-Knowledge Developer & Privacy Workstation",
-  "description": "Anti-Black-Box platform with 100% in-browser RAM execution for AST logic tracing, Socratic code defense, PDF manipulation, and secret scrubbing.",
+  "short_name": "Skydive",
+  "name": "Vayun Skydive — Free Local AI Desktop Agent",
+  "description": "Zero-subscription 5-layer local AI desktop agent for Windows and macOS. Live WebRTC screen & audio, multimodal local models, OS UI automation, and instant safety kill-switch.",
   "icons": [
     {
-      "src": "/favicon.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "/logo.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "any maskable"
+      "src": "/vayun-brand-logo.jpg",
+      "type": "image/jpeg",
+      "sizes": "512x512"
     }
   ],
   "start_url": "/",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#0B0D12",
+  "theme_color": "#0B0D12",
   "display": "standalone",
   "orientation": "any",
   "scope": "/"

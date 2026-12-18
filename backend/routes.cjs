@@ -28,7 +28,7 @@ function parseJsonBody(req) {
     let body = '';
     req.on('data', chunk => {
       body += chunk;
-      if (body.length > 5 * 1024 * 1024) { // 5MB safety limit
+      if (body.length > 12 * 1024 * 1024) { // 12MB limit for screen frame vision chat
         reject(new Error('Payload too large'));
       }
     });
@@ -273,11 +273,113 @@ async function handleApiRequest(req, res) {
     return true;
   }
 
+  if (pathname === '/api/local-models/pull' && method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const job = skydive.startOllamaPull(body.modelId);
+      sendJson(res, 200, { success: true, job });
+    } catch (err) {
+      sendJson(res, 400, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/local-models/pull-status' && method === 'GET') {
+    const modelId = urlObj.searchParams.get('model') || '';
+    const job = skydive.getOllamaPullStatus(modelId);
+    sendJson(res, 200, { success: true, job });
+    return true;
+  }
+
   // 11. Vayun Skydive: Windows & macOS Desktop Action Engine
+  if (pathname === '/api/skydive/telemetry' && method === 'GET') {
+    try {
+      const telemetry = await skydive.getSystemTelemetry();
+      sendJson(res, 200, { success: true, telemetry });
+    } catch (err) {
+      sendJson(res, 500, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/apps' && method === 'GET') {
+    try {
+      const refresh = urlObj.searchParams.get('refresh') === '1';
+      const apps = await skydive.listInstalledApps(refresh);
+      sendJson(res, 200, { success: true, apps });
+    } catch (err) {
+      sendJson(res, 500, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/ui-tree' && method === 'GET') {
+    try {
+      const uiTree = await skydive.readUiAutomationTree();
+      sendJson(res, 200, { success: true, uiTree });
+    } catch (err) {
+      sendJson(res, 500, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/cursor' && method === 'GET') {
+    try {
+      const cursor = await skydive.getSystemCursorPosition();
+      sendJson(res, 200, { success: true, cursor });
+    } catch (err) {
+      sendJson(res, 500, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/native-overlay' && method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const result = await skydive.showNativeDesktopHighlight(body);
+      sendJson(res, 200, { success: true, ...result });
+    } catch (err) {
+      sendJson(res, 400, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/kill-switch' && method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const state = skydive.triggerKillSwitch(body.reason || 'Double-Tap Esc Kill-Switch');
+      sendJson(res, 200, { success: true, state });
+    } catch (err) {
+      sendJson(res, 400, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/reset-kill-switch' && method === 'POST') {
+    const state = skydive.resetKillSwitch();
+    sendJson(res, 200, { success: true, state });
+    return true;
+  }
+
+  if (pathname === '/api/skydive/files' && method === 'GET') {
+    try {
+      const folder = urlObj.searchParams.get('folder') || 'desktop';
+      const data = await skydive.listUserFolder(folder);
+      sendJson(res, 200, { success: true, ...data });
+    } catch (err) {
+      sendJson(res, 400, { success: false, error: err.message });
+    }
+    return true;
+  }
   if (pathname === '/api/skydive/plan' && method === 'POST') {
     try {
       const body = await parseJsonBody(req);
-      const plan = await skydive.planSkydiveActions(body.command || '', body.modelId);
+      const plan = await skydive.planSkydiveActions(
+        body.command || '',
+        body.modelId,
+        body.imageBase64 || null,
+        body.apiKeys || {}
+      );
       sendJson(res, 200, { success: true, ...plan });
     } catch (err) {
       sendJson(res, 400, { error: err.message });
