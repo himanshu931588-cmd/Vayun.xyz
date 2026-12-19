@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Vayun.xyz — Anti-Black-Box Developer & PDF Suite",
-  "version": "1.0.0",
-  "description": "Instant 1-click access to Vayun Flow, Socratic Viva Defense, High-Capacity PDF Tools, and Token Counter in browser memory.",
+  "name": "Vayun Skydive — Free AI Browser & Laptop Agent",
+  "version": "2.0.0",
+  "description": "Free zero-subscription Skydive AI Side Panel for Chrome & Edge. Control browser tabs, read/click webpages, use Gemini/ChatGPT/Local Ollama, and control your Windows/macOS laptop.",
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
@@ -15,14 +15,44 @@
       "48": "icon48.png",
       "128": "icon128.png"
     },
-    "default_title": "Vayun.xyz Quick Workstation"
+    "default_title": "Vayun Skydive Side Panel (Alt+Shift+S)"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Open Vayun Skydive Side Panel"
+    }
   },
   "permissions": [
-    "contextMenus",
+    "sidePanel",
     "activeTab",
-    "storage"
+    "tabs",
+    "scripting",
+    "storage",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "http://localhost:3000/*",
+    "http://127.0.0.1:3000/*",
+    "http://localhost:5000/*",
+    "http://127.0.0.1:5000/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.openai.com/*",
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
 }

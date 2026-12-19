@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vayun Skydive Side Panel</title>
+  <style>
+    :root {
+      --bg: #0B0D12;
+      --card: #131722;
+      --border: #222838;
+      --text: #F4F7FA;
+      --muted: #9AA4B2;
+      --cyan: #1CC8FF;
+      --crimson: #E51A24;
+      --green: #10B981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .brand img { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(229, 26, 36, 0.6); }
+    .badge {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--cyan);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .dot.warn { background: #F59E0B; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .tab-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 4px; border-radius: 8px; font-size: 11px; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--cyan); color: #0B0D12; border-color: var(--cyan); font-weight: 700;
+    }
+    main { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .row { display: flex; gap: 6px; align-items: center; }
+    input, select, textarea {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 9px; font-size: 12px; outline: none; width: 100%;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--cyan); }
+    button {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      border-radius: 8px; padding: 7px 10px; font-size: 11px; cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover { border-color: var(--cyan); }
+    .btn-primary {
+      background: var(--cyan); color: #0B0D12; border-color: var(--cyan); font-weight: 700;
+    }
+    .btn-kill {
+      background: rgba(229, 26, 36, 0.15); color: var(--crimson); border-color: rgba(229, 26, 36, 0.5);
+      font-weight: 700;
+    }
+    .btn-mic.listening { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-size: 10px; padding: 4px 8px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .chip:hover { border-color: var(--cyan); color: var(--cyan); }
+    .timeline { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .step {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px;
+      font-size: 11px;
+    }
+    .step-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 600; }
+    .step-out {
+      margin-top: 4px; font-size: 10px; color: var(--muted); white-space: pre-wrap; word-break: break-word;
+      max-height: 80px; overflow-y: auto;
+    }
+    .screen-box {
+      background: #07090D; border: 1px solid var(--border); border-radius: 10px;
+      min-height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .screen-box img { width: 100%; height: auto; display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .hidden { display: none !important; }
+    footer {
+      border-top: 1px solid var(--border); padding: 8px 12px;
+      font-size: 10px; color: var(--muted); display: flex; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="brand">
+        <img src="icon48.png" alt="Skydive" />
+        <span>Vayun Skydive</span>
+      </div>
+      <div class="row">
+        <span class="badge mono" id="bridge-badge"><span class="dot warn" id="bridge-dot"></span><span id="bridge-text">Probing...</span></span>
+        <button class="btn-kill mono" id="btn-kill" title="Double-Tap Esc Kill-Switch">2×Esc</button>
+      </div>
+    </div>
+
+    <div class="tabs mono">
+      <button class="tab-btn active" data-tab="agent">Agent</button>
+      <button class="tab-btn" data-tab="page">Page HUD</button>
+      <button class="tab-btn" data-tab="laptop">Laptop/Bharat</button>
+      <button class="tab-btn" data-tab="keys">AI Keys</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: AGENT -->
+    <section id="tab-agent" class="tab-panel" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card">
+        <div class="row">
+          <select id="model-select" class="mono">
+            <option value="auto-smart">Smart Auto (Gemini / ChatGPT / Local)</option>
+            <option value="gemini:gemini-2.5-flash">Gemini 2.5 Flash (Free Key)</option>
+            <option value="openai:gpt-4o-mini">ChatGPT (GPT-4o Mini)</option>
+            <option value="vayun-skydive-core">Instant Core (0 MB)</option>
+          </select>
+          <button id="btn-mic" class="btn-mic mono" title="Speak English or Hinglish">🎙️</button>
+        </div>
+
+        <div class="row">
+          <input id="cmd-input" class="mono" placeholder='Command tab or laptop: "Summarize page", "Scroll down", "Open Calculator"' />
+          <button id="btn-run" class="btn-primary mono">Run</button>
+        </div>
+
+        <div class="chips mono" id="quick-chips">
+          <span class="chip" data-cmd="Summarize this page">Summarize page</span>
+          <span class="chip" data-cmd="Capture tab">Capture tab</span>
+          <span class="chip" data-cmd="Scroll down">Scroll down</span>
+          <span class="chip" data-cmd="Open Calculator">Open Calc</span>
+          <span class="chip" data-cmd="Open DigiLocker">DigiLocker</span>
+          <span class="chip" data-cmd="Check CPU, RAM and Battery">Laptop stats</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="top-row">
+          <span class="mono" style="font-size:11px;font-weight:700;" id="plan-summary">Action Timeline</span>
+          <button id="btn-open-web" class="mono" style="font-size:10px;padding:3px 7px;">Full Cockpit ↗</button>
+        </div>
+        <div class="timeline mono" id="timeline">
+          <div class="step" style="color:var(--muted);">Ready. Control the current browser tab OR your Windows/macOS laptop with zero subscription.</div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="ai-reply-card">
+        <div class="mono" style="font-size:11px;font-weight:700;color:var(--cyan);">AI Response</div>
+        <pre id="ai-reply" class="mono" style="font-size:11px;white-space:pre-wrap;max-height:180px;overflow-y:auto;"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 2: PAGE HUD -->
+    <section id="tab-page" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <span class="mono" style="font-size:11px;font-weight:700;">Active Tab Vision &amp; Elements</span>
+          <div class="row">
+            <button id="btn-cap-tab" class="btn-primary mono">Capture Tab</button>
+            <button id="btn-read-dom" class="mono">Read Page</button>
+          </div>
+        </div>
+        <div class="screen-box" id="tab-preview">
+          <span class="mono" style="font-size:11px;color:var(--muted);padding:16px;text-align:center;">Click "Capture Tab" to grab a live view of the current webpage.</span>
+        </div>
+        <div class="row">
+          <input id="dom-type-text" class="mono" placeholder="Type text into active webpage input..." />
+          <button id="btn-dom-fill" class="btn-primary mono">Fill</button>
+        </div>
+        <div class="row">
+          <button id="btn-scroll-up" class="mono" style="flex:1;">Scroll Up</button>
+          <button id="btn-scroll-down" class="mono" style="flex:1;">Scroll Down</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mono" style="font-size:11px;font-weight:700;">Detected Page Elements (Click to Highlight &amp; Click)</div>
+        <div class="chips mono" id="dom-elements">
+          <span style="font-size:11px;color:var(--muted);">Click "Read Page" to list buttons, links &amp; inputs.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAPTOP & BHARAT -->
+    <section id="tab-laptop" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card">
+        <div class="mono" style="font-size:11px;font-weight:700;">Laptop Controls (via Local Bridge)</div>
+        <div class="grid-2 mono">
+          <button data-os="Open Calculator">Calculator</button>
+          <button data-os="Open Notepad">Notepad</button>
+          <button data-os="Open Terminal">Terminal</button>
+          <button data-os="Open Downloads">Downloads</button>
+          <button data-os="Open Wi-Fi Settings">Wi-Fi Settings</button>
+          <button data-os="Capture screen">OS Screenshot</button>
+          <button data-os="Volume 30">Volume 30%</button>
+          <button data-os="Brightness 70">Brightness 70%</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="mono" style="font-size:11px;font-weight:700;color:var(--green);">Bharat Free Portals (₹0 Forever)</div>
+        <div class="grid-2 mono">
+          <button data-url="https://www.digilocker.gov.in">DigiLocker</button>
+          <button data-url="https://web.umang.gov.in">UMANG</button>
+          <button data-url="https://www.irctc.co.in">IRCTC</button>
+          <button data-url="https://www.incometax.gov.in">Income Tax</button>
+          <button data-url="https://swayam.gov.in">SWAYAM Courses</button>
+          <button data-url="https://ncert.nic.in">NCERT Books</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI KEYS -->
+    <section id="tab-keys" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card">
+        <div class="mono" style="font-size:11px;font-weight:700;">Gemini &amp; ChatGPT Keys (Stored in Browser)</div>
+        <label class="mono" style="font-size:10px;color:var(--cyan);">Google Gemini API Key (Free Tier)</label>
+        <input id="key-gemini" type="password" class="mono" placeholder="AIza..." />
+        <label class="mono" style="font-size:10px;color:var(--green);">OpenAI ChatGPT API Key (Optional)</label>
+        <input id="key-openai" type="password" class="mono" placeholder="sk-..." />
+        <label class="mono" style="font-size:10px;color:var(--muted);">Local Laptop Bridge URL</label>
+        <input id="bridge-url" class="mono" value="http://localhost:3000" />
+        <button id="btn-save-keys" class="btn-primary mono">Save Extension Settings</button>
+        <div id="keys-status" class="mono" style="font-size:10px;color:var(--green);"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <span>Vayun Skydive MV3</span>
+    <span>₹0 Forever • Zero Subscription</span>
+  </footer>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

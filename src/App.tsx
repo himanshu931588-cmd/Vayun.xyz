@@ -10,7 +10,11 @@ import {
   RefreshCw,
   ShieldCheck,
   KeyRound,
-  X
+  X,
+  Puzzle,
+  Download,
+  Copy,
+  PanelRightOpen
 } from 'lucide-react';
 import { BrandLockup } from './components/common/BrandLockup';
 import { ToastContainer, notifyToast } from './components/common/Toast';
@@ -35,6 +39,7 @@ export function App() {
     }
   });
   const [isKeyModalOpen, setIsKeyModalOpen] = useState(false);
+  const [isExtModalOpen, setIsExtModalOpen] = useState(false);
   const [killSwitchTriggered, setKillSwitchTriggered] = useState(false);
   const [pendingCommand, setPendingCommand] = useState<string | null>(null);
   const lastEscRef = useRef<number>(0);
@@ -208,6 +213,20 @@ export function App() {
                   </option>
                 ))}
             </select>
+
+            <button
+              type="button"
+              onClick={() => setIsExtModalOpen(true)}
+              className={`px-2.5 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1 ${
+                isLight
+                  ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
+                  : 'bg-[#131722] border-[#222838] text-[#F4F7FA] hover:border-[#1CC8FF]'
+              }`}
+              title="Install Chrome / Edge Side Panel Extension or Pop-Out Dock"
+            >
+              <Puzzle className="w-3.5 h-3.5 text-[#1CC8FF]" />
+              <span className="hidden lg:inline">Extension</span>
+            </button>
 
             <button
               type="button"
@@ -402,6 +421,77 @@ export function App() {
                 className="px-4 py-1.5 rounded-xl bg-[#1CC8FF] text-[#0B0D12] text-xs font-mono font-semibold"
               >
                 Save &amp; Use
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Chrome / Edge Side-Panel Extension & Mini-Dock Modal */}
+      {isExtModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div
+            className={`w-full max-w-lg rounded-2xl border p-5 space-y-4 shadow-2xl ${
+              isLight ? 'bg-white border-[#CBD5E1] text-[#0F172A]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-display font-bold text-base">
+                <Puzzle className="w-4 h-4 text-[#1CC8FF]" />
+                <span>Use Vayun Skydive as a Browser Extension</span>
+              </div>
+              <button type="button" onClick={() => setIsExtModalOpen(false)} className="p-1 text-[#9AA4B2] hover:text-white">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#9AA4B2] leading-relaxed">
+              Load the built-in <strong>Manifest V3 Side Panel Extension</strong> in Google Chrome or Microsoft Edge to control webpages, inspect DOM elements, use Gemini/ChatGPT/Local models, and trigger laptop tasks from any tab (`Alt+Shift+S`).
+            </p>
+
+            <div
+              className={`p-3 rounded-xl border space-y-2 text-xs font-mono ${
+                isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+              }`}
+            >
+              <div className="font-bold text-[#1CC8FF]">3-Step Setup (30 Seconds):</div>
+              <div>1. Open <span className="text-emerald-400">chrome://extensions</span> (or <span className="text-emerald-400">edge://extensions</span>)</div>
+              <div>2. Turn ON <strong>Developer mode</strong> (top right)</div>
+              <div>3. Click <strong>Load unpacked</strong> and select the <span className="text-[#1CC8FF]">public/extension</span> folder (or extract the zip below).</div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <a
+                href="/vayun-extension.zip"
+                download="vayun-skydive-extension.zip"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#1CC8FF] text-[#0B0D12] text-xs font-mono font-bold flex items-center justify-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Extension (.zip)</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText('c:\\Users\\hp\\Downloads\\StartUp\\public\\extension');
+                  notifyToast('Copied extension folder path');
+                }}
+                className={`px-3 py-2 rounded-xl border text-xs font-mono flex items-center gap-1.5 ${
+                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                }`}
+              >
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy Folder Path</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  window.open(window.location.href, 'vayun_skydive_dock', 'width=430,height=780,left=40,top=40');
+                  setIsExtModalOpen(false);
+                }}
+                className="px-3 py-2 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-400 text-xs font-mono font-semibold flex items-center gap-1.5"
+              >
+                <PanelRightOpen className="w-3.5 h-3.5" />
+                <span>Pop-Out Mini Dock</span>
               </button>
             </div>
           </div>
