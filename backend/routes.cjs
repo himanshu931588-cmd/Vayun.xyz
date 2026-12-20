@@ -344,11 +344,27 @@ async function handleApiRequest(req, res) {
     return true;
   }
 
+  if (pathname === '/api/skydive/kill-switch' && method === 'GET') {
+    sendJson(res, 200, { success: true, state: skydive.getKillSwitchStatus() });
+    return true;
+  }
+
   if (pathname === '/api/skydive/kill-switch' && method === 'POST') {
     try {
       const body = await parseJsonBody(req);
       const state = skydive.triggerKillSwitch(body.reason || 'Double-Tap Esc Kill-Switch');
       sendJson(res, 200, { success: true, state });
+    } catch (err) {
+      sendJson(res, 400, { success: false, error: err.message });
+    }
+    return true;
+  }
+
+  if (pathname === '/api/skydive/safety-check' && method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const safety = skydive.classifyActionSafety(body.step || { type: 'command', title: body.command || '' }, body.command || '');
+      sendJson(res, 200, { success: true, safety });
     } catch (err) {
       sendJson(res, 400, { success: false, error: err.message });
     }
