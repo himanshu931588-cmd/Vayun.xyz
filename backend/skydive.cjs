@@ -2154,7 +2154,7 @@ async function executeSkydiveStep(step) {
   }
 
   if (type === 'open_url') {
-    const url = String(params.url || '');
+    const url = String(params.url || '').trim().slice(0, 2048);
     if (!/^https?:\/\/[^\s"'`]+$/i.test(url)) {
       throw new Error('Invalid URL (must begin with http:// or https://)');
     }
