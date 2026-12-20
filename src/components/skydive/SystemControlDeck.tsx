@@ -483,7 +483,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                       }}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <div className="font-semibold text-[#1CC8FF] truncate hover:underline">{w.app}</div>
+                      <div className={`font-semibold truncate hover:underline ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}>{w.app}</div>
                       <div className="text-[11px] text-[#9AA4B2] truncate">{w.title}</div>
                     </button>
                     <div className="flex items-center gap-1 shrink-0">
@@ -544,7 +544,9 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                 <button
                   type="button"
                   onClick={handleInspectUiTree}
-                  className="px-2 py-0.5 rounded bg-amber-400/15 text-amber-400 hover:bg-amber-400/25 text-[10px]"
+                  className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                    isLight ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-amber-400/15 text-amber-400 hover:bg-amber-400/25'
+                  }`}
                 >
                   Scan Focused App
                 </button>
@@ -611,7 +613,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                 <button
                   type="button"
                   onClick={() => runStep('open_path', { folder: folderTab })}
-                  className="text-[11px] font-mono text-[#1CC8FF] hover:underline"
+                  className={`text-[11px] font-mono hover:underline ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}
                 >
                   Open Folder →
                 </button>
