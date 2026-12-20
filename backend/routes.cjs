@@ -406,7 +406,12 @@ async function handleApiRequest(req, res) {
   if (pathname === '/api/skydive/execute' && method === 'POST') {
     try {
       const body = await parseJsonBody(req);
-      const result = await skydive.executeSkydiveStep(body.step || body);
+      const step = body.step || body;
+      if (!step || !step.type) {
+        sendJson(res, 400, { success: false, error: 'Missing step.type in request body' });
+        return true;
+      }
+      const result = await skydive.executeSkydiveStep(step);
       sendJson(res, 200, { success: true, ...result });
     } catch (err) {
       sendJson(res, 400, { success: false, error: err.message });
