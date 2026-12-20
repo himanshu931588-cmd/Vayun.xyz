@@ -1328,6 +1328,8 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               {[
                 { label: 'Alt+Tab', key: 'alt+tab' },
                 { label: 'Win+D', key: 'win+d' },
+                { label: 'Snap L', key: 'win+left' },
+                { label: 'Snap R', key: 'win+right' },
                 { label: 'Ctrl+C', key: 'ctrl+c' },
                 { label: 'Ctrl+V', key: 'ctrl+v' },
                 { label: 'Enter', key: 'enter' }
@@ -1343,6 +1345,27 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                   }`}
                 >
                   {hk.label}
+                </button>
+              ))}
+              {(['up', 'down'] as const).map((dir) => (
+                <button
+                  key={dir}
+                  type="button"
+                  onClick={async () => {
+                    await fetch('/api/skydive/execute', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ step: { type: 'scroll_wheel', params: { direction: dir, ticks: 4 } } })
+                    });
+                  }}
+                  className={`px-2 py-1 rounded-lg border text-[11px] font-mono ${
+                    isLight
+                      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155] hover:border-[#0284C7]'
+                      : 'bg-[#0B0D12] border-[#222838] text-[#9AA4B2] hover:border-[#1CC8FF] hover:text-[#1CC8FF]'
+                  }`}
+                  title={`Scroll active window ${dir}`}
+                >
+                  {dir === 'up' ? 'Scroll ↑' : 'Scroll ↓'}
                 </button>
               ))}
             </div>
