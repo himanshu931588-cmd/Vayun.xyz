@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Cpu,
   HardDrive,
@@ -88,6 +88,8 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
   const [topProcesses, setTopProcesses] = useState<{ name: string; pid: number; ramMb: number }[]>([]);
   const [appQuery, setAppQuery] = useState('');
   const [loading, setLoading] = useState(false);
+  const volTimerRef = useRef<number | null>(null);
+  const brightTimerRef = useRef<number | null>(null);
 
   const runStep = async (type: string, params: Record<string, any> = {}) => {
     const res = await fetch('/api/skydive/execute', {
@@ -131,10 +133,26 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
     refreshAll();
   }, [folderTab]);
 
-  const handleSetVolume = async (level: number) => {
+  const handleSetVolume = (level: number, immediate = false) => {
     setVolume(level);
-    const res = await runStep('set_volume', { level });
-    if (res.ok) notifyToast(`Volume set to ${level}%`);
+    if (volTimerRef.current) window.clearTimeout(volTimerRef.current);
+    const exec = async () => {
+      const res = await runStep('set_volume', { level });
+      if (res.ok) notifyToast(`Volume set to ${level}%`);
+    };
+    if (immediate) exec();
+    else volTimerRef.current = window.setTimeout(exec, 200);
+  };
+
+  const handleSetBrightness = (level: number, immediate = false) => {
+    setBrightness(level);
+    if (brightTimerRef.current) window.clearTimeout(brightTimerRef.current);
+    const exec = async () => {
+      const res = await runStep('set_brightness', { level });
+      if (res.ok) notifyToast(res.output || `Brightness ${level}%`);
+    };
+    if (immediate) exec();
+    else brightTimerRef.current = window.setTimeout(exec, 220);
   };
 
   const handleToggleMute = async (mute: boolean) => {
@@ -292,11 +310,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                     <button
                       key={b}
                       type="button"
-                      onClick={async () => {
-                        setBrightness(b);
-                        const res = await runStep('set_brightness', { level: b });
-                        if (res.ok) notifyToast(res.output || `Brightness ${b}%`);
-                      }}
+                      onClick={() => handleSetBrightness(b, true)}
                       className={`px-1.5 py-0.5 rounded text-[10px] border ${
                         isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#131722] border-[#222838]'
                       }`}
@@ -311,11 +325,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                 min={10}
                 max={100}
                 value={brightness}
-                onChange={async (e) => {
-                  const val = Number(e.target.value);
-                  setBrightness(val);
-                  await runStep('set_brightness', { level: val });
-                }}
+                onChange={(e) => handleSetBrightness(Number(e.target.value))}
                 className="w-full accent-amber-400"
               />
             </div>
@@ -326,7 +336,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                   <button
                     key={v}
                     type="button"
-                    onClick={() => handleSetVolume(v)}
+                    onClick={() => handleSetVolume(v, true)}
                     className={`px-2 py-1 rounded text-[10px] font-mono border ${
                       isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#131722] border-[#222838]'
                     }`}
