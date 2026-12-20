@@ -2299,7 +2299,8 @@ async function executeSkydiveStep(step) {
     lastAgentCursorPos = { x, y };
     if (isWin) {
       const ps = [
-        'Add-Type -MemberDefinition "[DllImport(\\"user32.dll\\")] public static extern bool SetCursorPos(int X, int Y); [DllImport(\\"user32.dll\\")] public static extern void mouse_event(int dwFlags, int dx, int dy, int cButtons, int dwExtraInfo);" -Name WinMouse -Namespace Vayun;',
+        'Add-Type -MemberDefinition "[DllImport(\\"user32.dll\\")] public static extern bool SetProcessDPIAware(); [DllImport(\\"user32.dll\\")] public static extern bool SetCursorPos(int X, int Y); [DllImport(\\"user32.dll\\")] public static extern void mouse_event(int dwFlags, int dx, int dy, int cButtons, int dwExtraInfo);" -Name WinMouse -Namespace Vayun;',
+        '[Vayun.WinMouse]::SetProcessDPIAware() | Out-Null;',
         `[Vayun.WinMouse]::SetCursorPos(${x}, ${y});`,
         '[Vayun.WinMouse]::mouse_event(0x02, 0, 0, 0, 0); [Vayun.WinMouse]::mouse_event(0x04, 0, 0, 0, 0);'
       ].join(' ');
