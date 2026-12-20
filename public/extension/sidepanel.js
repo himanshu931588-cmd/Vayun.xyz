@@ -7,7 +7,8 @@ const state = {
   openaiKey: '',
   lastTabScreenshot: null,
   listening: false,
-  loopVoice: false
+  loopVoice: false,
+  voiceLang: 'en-IN'
 };
 
 const $ = (id) => document.getElementById(id);
@@ -395,7 +396,8 @@ async function runCommand(rawCmd) {
     const res = await chrome.runtime.sendMessage({ type: 'INSPECT_ACTIVE_TAB' });
     if (res?.ok) {
       renderDomElements(res.elements || []);
-      addTimelineStep('Read active webpage DOM', 'done', `${res.elements?.length || 0} elements on ${res.title}`);
+      const meta = res.wordCount ? ` · ${res.wordCount} words` : '';
+      addTimelineStep('Read active webpage DOM', 'done', `${res.elements?.length || 0} elements${meta} on ${res.title}`);
     } else {
       addTimelineStep('Read webpage', 'error', res?.error);
     }
@@ -559,6 +561,20 @@ $('btn-open-web').addEventListener('click', () => {
   chrome.tabs.create({ url: state.bridgeUrl || 'http://localhost:3000' });
 });
 
+$('btn-clear-timeline').addEventListener('click', () => {
+  $('timeline').innerHTML = '<div class="step" style="color:var(--muted);">Timeline cleared. Ready for next Chrome or Windows command.</div>';
+  $('plan-summary').textContent = 'Action Timeline';
+  $('ai-reply-card').classList.add('hidden');
+});
+
+$('btn-copy-url').addEventListener('click', async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.url) {
+    await navigator.clipboard.writeText(tab.url);
+    addTimelineStep('Copied active tab URL', 'done', tab.url);
+  }
+});
+
 $('btn-kill').addEventListener('click', async () => {
   state.loopVoice = false;
   $('btn-loop').style.borderColor = '';
@@ -592,7 +608,7 @@ function startVoiceOnce() {
     return;
   }
   const rec = new SR();
-  rec.lang = 'en-IN';
+  rec.lang = state.voiceLang || 'en-IN';
   rec.interimResults = true;
   $('btn-mic').classList.add('listening');
   rec.onresult = async (ev) => {
@@ -610,6 +626,20 @@ function startVoiceOnce() {
 }
 
 $('btn-mic').addEventListener('click', startVoiceOnce);
+$('btn-lang').addEventListener('click', () => {
+  state.voiceLang = state.voiceLang === 'en-IN' ? 'hi-IN' : 'en-IN';
+  $('btn-lang').textContent = state.voiceLang === 'hi-IN' ? 'HI' : 'EN';
+  addTimelineStep(`Voice recognition switched to ${state.voiceLang === 'hi-IN' ? 'Hindi (hi-IN)' : 'English (en-IN)'}`, 'done');
+});
+
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg?.type === 'SKYDIVE_ESC_BROADCAST') {
+    state.loopVoice = false;
+    $('btn-loop').style.borderColor = '';
+    $('btn-loop').style.color = '';
+    addTimelineStep('2×Esc Kill-Switch detected', 'error', 'Stopped voice loop and cleared active page HUD');
+  }
+});
 $('btn-loop').addEventListener('click', () => {
   state.loopVoice = !state.loopVoice;
   $('btn-loop').style.borderColor = state.loopVoice ? 'var(--crimson)' : '';
