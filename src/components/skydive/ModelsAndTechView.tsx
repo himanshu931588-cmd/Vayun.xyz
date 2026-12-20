@@ -27,7 +27,7 @@ interface ModelsAndTechViewProps {
   onOpenKeyModal: () => void;
 }
 
-type ModelFilter = 'all' | 'indian' | 'vision' | 'code' | 'reasoning' | 'installed';
+type ModelFilter = 'all' | 'indian' | 'vision' | 'code' | 'reasoning' | 'cloud' | 'installed';
 
 export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
   theme,
@@ -124,9 +124,15 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
   const installedIds = new Set((discovery?.installedModels || []).map((m) => m.id));
   const catalog = discovery?.catalog || [];
   const filteredModels = catalog.filter((m) => {
-    const isInst = m.id === 'vayun-skydive-core' || installedIds.has(m.id);
+    const isInst =
+      m.id === 'vayun-skydive-core' ||
+      m.id === 'auto-smart' ||
+      (m.provider === 'gemini' && Boolean(apiKeys.geminiKey)) ||
+      (m.provider === 'openai' && Boolean(apiKeys.openaiKey)) ||
+      installedIds.has(m.id);
     if (filter === 'installed') return isInst;
     if (filter === 'indian') return Boolean(m.indianFriendly);
+    if (filter === 'cloud') return m.provider === 'gemini' || m.provider === 'openai' || m.provider === 'auto';
     if (filter === 'vision') return m.capability === 'vision';
     if (filter === 'code') return m.capability === 'code';
     if (filter === 'reasoning') return m.capability === 'reasoning';
@@ -324,13 +330,14 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
         <div className={`lg:col-span-7 space-y-3 ${cardClass}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display font-bold text-sm">
-              13 Free Open-Weight Models (No Subscription)
+              AI Engines &amp; Free Local Models ({catalog.length})
             </h3>
             <div className="flex flex-wrap gap-1">
               {(
                 [
-                  ['all', 'All (13)'],
+                  ['all', `All (${catalog.length})`],
                   ['indian', '4GB / Bharat Friendly'],
+                  ['cloud', 'Gemini / ChatGPT'],
                   ['vision', 'Vision VLMs'],
                   ['code', 'Coding'],
                   ['reasoning', 'Reasoning'],
