@@ -77,6 +77,20 @@ const HELPER_TEMPLATES = [
     icon: Table,
     defaultInput: 'Give me an Excel formula to calculate 18% GST on cell B2 and total amount.',
     offlineFallback: `Excel 18% GST Formulas:\n• GST Amount (18%): =B2*0.18\n• Total with GST: =B2*1.18\n• If B2 already includes GST and you want base price: =B2/1.18`
+  },
+  {
+    id: 'upi',
+    title: 'UPI / Failed Bank Transaction Complaint',
+    icon: ShieldCheck,
+    defaultInput: 'Write a bank complaint email for a failed UPI transaction where money was debited.',
+    offlineFallback: `Subject: Urgent: Failed UPI Transaction Refund Request (UTR: [Enter UTR])\n\nDear Bank Support Team,\n\nAmount of ₹[Amount] was debited from my account on [Date] via UPI, but the merchant/receiver did not receive it (UPI Ref / UTR: [UTR No]). Please reverse this failed transaction within RBI T+1/T+5 guidelines.\n\nRegards,\n[Your Name] | [Account Last 4 Digits] | [Phone]`
+  },
+  {
+    id: 'invoice',
+    title: 'Freelance Quote / Payment Reminder',
+    icon: FileText,
+    defaultInput: 'Write a polite WhatsApp/email payment reminder for a freelance project invoice in India.',
+    offlineFallback: `Hi [Client Name],\n\nHope you are doing well! Sharing a gentle reminder for Invoice #[Number] (₹[Amount]) shared on [Date]. You can clear it via UPI ([your@upi]) or NEFT.\n\nThank you!\n[Your Name]`
   }
 ];
 
