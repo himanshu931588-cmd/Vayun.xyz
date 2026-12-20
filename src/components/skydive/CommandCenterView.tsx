@@ -130,6 +130,9 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
       handsFreeRef.current = false;
       setHandsFreeListen(false);
       recognitionRef.current?.stop();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
     }
   }, [killSwitchTriggered]);
 
