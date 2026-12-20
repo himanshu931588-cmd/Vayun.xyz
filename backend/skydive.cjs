@@ -1105,6 +1105,14 @@ function deterministicPlan(command) {
       steps.push({ id: nextId('step-zout'), type: 'press_hotkey', title: 'Zoom Out (Ctrl+-)', params: { hotkey: 'ctrl+minus' }, overlay: { label: 'ZOOM // OUT', x: 50, y: 50, w: 32, h: 16 } });
       continue;
     }
+    if (lower.includes('scroll down') || lower.includes('niche scroll')) {
+      steps.push({ id: nextId('step-scdn'), type: 'scroll_wheel', title: 'Scroll active window down', params: { direction: 'down', ticks: 4 }, overlay: { label: 'MOUSE // SCROLL DOWN', x: 50, y: 72, w: 34, h: 18 } });
+      continue;
+    }
+    if (lower.includes('scroll up') || lower.includes('upar scroll')) {
+      steps.push({ id: nextId('step-scup'), type: 'scroll_wheel', title: 'Scroll active window up', params: { direction: 'up', ticks: 4 }, overlay: { label: 'MOUSE // SCROLL UP', x: 50, y: 28, w: 34, h: 18 } });
+      continue;
+    }
 
     // 5. List Running Windows
     if (
@@ -1528,6 +1536,7 @@ const VALID_STEP_TYPES = new Set([
   'type_text',
   'press_hotkey',
   'click_xy',
+  'scroll_wheel',
   'set_volume',
   'set_brightness',
   'get_telemetry',
@@ -2328,6 +2337,26 @@ async function executeSkydiveStep(step) {
       return { ok: true, durationMs: Date.now() - started, output: `Clicked macOS screen coordinate (${x}, ${y})` };
     }
     throw new Error('Click requires Windows or macOS');
+  }
+
+  if (type === 'scroll_wheel') {
+    const dir = String(params.direction || 'down').toLowerCase();
+    const ticks = Math.max(1, Math.min(12, Number(params.ticks || 4)));
+    const delta = (dir === 'up' ? 120 : -120) * ticks;
+    if (isWin) {
+      const ps = [
+        'Add-Type -MemberDefinition "[DllImport(\\"user32.dll\\")] public static extern void mouse_event(int dwFlags, int dx, int dy, int cButtons, int dwExtraInfo);" -Name WinScroll -Namespace Vayun;',
+        `[Vayun.WinScroll]::mouse_event(0x0800, 0, 0, ${delta}, 0);`
+      ].join(' ');
+      await execFileAsync('powershell', ['-NoProfile', '-Command', ps], 5000);
+      return { ok: true, durationMs: Date.now() - started, output: `Scrolled ${dir} (${ticks} ticks)` };
+    }
+    if (isMac) {
+      const code = dir === 'up' ? 116 : 121;
+      await execFileAsync('osascript', ['-e', `tell application "System Events" to key code ${code}`], 5000);
+      return { ok: true, durationMs: Date.now() - started, output: `Scrolled ${dir} on macOS` };
+    }
+    throw new Error('Scroll requires Windows or macOS');
   }
 
   if (type === 'set_clipboard') {
