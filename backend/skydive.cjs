@@ -1653,6 +1653,8 @@ async function captureDesktopScreenshot() {
   try {
     if (process.platform === 'win32') {
       const psScript = [
+        'Add-Type -MemberDefinition "[DllImport(\\"user32.dll\\")] public static extern bool SetProcessDPIAware();" -Name WinDpi -Namespace Vayun;',
+        '[Vayun.WinDpi]::SetProcessDPIAware() | Out-Null;',
         'Add-Type -AssemblyName System.Windows.Forms,System.Drawing;',
         '$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds;',
         '$bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height);',
