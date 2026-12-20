@@ -212,7 +212,10 @@ const INDIA_PORTALS = [
   { keys: ['youtube'], url: 'https://www.youtube.com', label: 'YouTube' },
   { keys: ['github'], url: 'https://github.com', label: 'GitHub' },
   { keys: ['gmail', 'email'], url: 'https://mail.google.com', label: 'Gmail' },
-  { keys: ['google maps', 'maps'], url: 'https://maps.google.com', label: 'Google Maps' }
+  { keys: ['google maps', 'maps'], url: 'https://maps.google.com', label: 'Google Maps' },
+  { keys: ['google'], url: 'https://www.google.com', label: 'Google Search' },
+  { keys: ['chatgpt'], url: 'https://chatgpt.com', label: 'ChatGPT Web' },
+  { keys: ['stackoverflow', 'stack overflow'], url: 'https://stackoverflow.com', label: 'Stack Overflow' }
 ];
 
 // Active Ollama pull jobs + Global Kill-Switch State + Cursor Priority State
