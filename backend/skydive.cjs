@@ -2225,6 +2225,9 @@ async function executeSkydiveStep(step) {
 
   if (type === 'type_text') {
     const text = String(params.text || '').slice(0, 400);
+    if (!text) {
+      throw new Error('Cannot inject empty text string');
+    }
     if (isWin) {
       const escaped = text.replace(/([+^%~(){}[\]])/g, '{$1}').replace(/'/g, "''");
       const ps = `$wshell = New-Object -ComObject wscript.shell; Start-Sleep -Milliseconds 120; $wshell.SendKeys('${escaped}')`;
