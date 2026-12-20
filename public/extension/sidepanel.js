@@ -304,6 +304,34 @@ async function runCommand(rawCmd) {
   $('ai-reply-card').classList.add('hidden');
 
   // --- CHROME NATIVE COMMANDS ---
+  if (lower === 'copy url' || lower.includes('copy link') || lower.includes('copy tab url')) {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.url) {
+      await navigator.clipboard.writeText(tab.url);
+      addTimelineStep('Chrome: Copied URL', 'done', tab.url);
+    }
+    return;
+  }
+  if (lower === 'open history' || lower === 'chrome history') {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'open_chrome_page', url: 'chrome://history' });
+    addTimelineStep('Chrome: Open History', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower === 'open bookmarks' || lower === 'chrome bookmarks') {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'open_chrome_page', url: 'chrome://bookmarks' });
+    addTimelineStep('Chrome: Open Bookmarks', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower === 'open extensions' || lower === 'chrome extensions') {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'open_chrome_page', url: 'chrome://extensions' });
+    addTimelineStep('Chrome: Open Extensions', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower === 'chrome downloads' || lower === 'open downloads in chrome') {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'open_chrome_page', url: 'chrome://downloads' });
+    addTimelineStep('Chrome: Open Downloads', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
   if (lower === 'new tab' || lower === 'open new tab' || lower.includes('naya tab')) {
     const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab' });
     addTimelineStep('Chrome: New Tab', r?.ok ? 'done' : 'error', r?.output);
@@ -403,8 +431,8 @@ async function runCommand(rawCmd) {
     }
     return;
   }
-  if (lower.startsWith('scroll ')) {
-    const dir = lower.includes('up') ? 'up' : lower.includes('top') ? 'top' : lower.includes('bottom') ? 'bottom' : 'down';
+  if (lower.startsWith('scroll ') || lower.includes('scroll to top') || lower.includes('scroll to bottom')) {
+    const dir = lower.includes('top') ? 'top' : lower.includes('bottom') ? 'bottom' : lower.includes('up') ? 'up' : 'down';
     const res = await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'scroll', direction: dir });
     addTimelineStep(`Scroll page ${dir}`, res?.ok ? 'done' : 'error', res?.output || res?.error);
     return;
