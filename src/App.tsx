@@ -27,11 +27,23 @@ import { ChristmasLightsGarland, ChristmasSnowCanvas } from './components/skydiv
 import { ApiKeysConfig, DiscoveryPayload, SkydiveTab } from './components/skydive/types';
 
 export function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('vayun_skydive_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [activeTab, setActiveTab] = useState<SkydiveTab>('command');
   const [discovery, setDiscovery] = useState<DiscoveryPayload | null>(null);
   const [isProbing, setIsProbing] = useState(false);
-  const [selectedModelId, setSelectedModelId] = useState('auto-smart');
+  const [selectedModelId, setSelectedModelId] = useState(() => {
+    try {
+      return localStorage.getItem('vayun_skydive_model') || 'auto-smart';
+    } catch {
+      return 'auto-smart';
+    }
+  });
   const [apiKeys, setApiKeys] = useState<ApiKeysConfig>(() => {
     try {
       const saved = localStorage.getItem('vayun_skydive_keys');
@@ -42,7 +54,13 @@ export function App() {
   });
   const [isKeyModalOpen, setIsKeyModalOpen] = useState(false);
   const [isExtModalOpen, setIsExtModalOpen] = useState(false);
-  const [snowEnabled, setSnowEnabled] = useState(true);
+  const [snowEnabled, setSnowEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('vayun_skydive_snow') !== '0';
+    } catch {
+      return true;
+    }
+  });
   const [killSwitchTriggered, setKillSwitchTriggered] = useState(false);
   const [pendingCommand, setPendingCommand] = useState<string | null>(null);
   const lastEscRef = useRef<number>(0);
@@ -50,6 +68,11 @@ export function App() {
   const isLight = theme === 'light';
 
   useEffect(() => {
+    try {
+      localStorage.setItem('vayun_skydive_theme', theme);
+    } catch {
+      // ignore
+    }
     if (theme === 'light') {
       document.documentElement.classList.remove('dark');
       document.documentElement.classList.add('light');
@@ -58,6 +81,22 @@ export function App() {
       document.documentElement.classList.add('dark');
     }
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('vayun_skydive_snow', snowEnabled ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [snowEnabled]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('vayun_skydive_model', selectedModelId);
+    } catch {
+      // ignore
+    }
+  }, [selectedModelId]);
 
   const probeLocalServer = async () => {
     setIsProbing(true);
