@@ -286,10 +286,10 @@ function localHttpRequest(port, reqPath, method = 'GET', bodyObj = null, timeout
 // LAYER 5: SAFETY & INTERRUPT LAYER (Local Fast Classifier + Kill-Switch)
 // ============================================================================
 const DESTRUCTIVE_PATTERNS = [
-  /\b(rm\s+-rf|del\s+\/[sfq]|rmdir\s+\/s|remove-item\s+.*-recurse|format\s+[a-z]:|diskpart|cipher\s+\/w)\b/i,
-  /\b(delete\s+(?:all\s+)?files|wipe\s+(?:disk|drive|system)|erase\s+(?:folder|drive)|shred)\b/i,
-  /\b(shutdown|restart-computer|stop-computer|reboot|logoff)\b/i,
-  /\b(reg\s+delete|bcdedit|net\s+user\s+.*\/delete|taskkill\s+\/f\s+\/im\s+(?:explorer|csrss|winlogon|lsass))\b/i
+  /\b(?:rm\s+-rf|del\s+\/[sfq]|rmdir\s+\/s|remove-item\s+.*-recurse|format\s+[a-z]:|diskpart\b|cipher\s+\/w)/i,
+  /\b(?:delete\s+(?:all\s+)?files|wipe\s+(?:disk|drive|system)|erase\s+(?:folder|drive)|shred)\b/i,
+  /\b(?:shutdown|restart-computer|stop-computer|reboot|logoff)\b/i,
+  /\b(?:reg\s+delete|bcdedit|net\s+user\s+.*\/delete|taskkill\s+\/f\s+\/im\s+(?:explorer|csrss|winlogon|lsass))\b/i
 ];
 
 function classifyActionSafety(step, rawCommand = '') {
@@ -2167,10 +2167,13 @@ async function executeSkydiveStep(step) {
   }
 
   if (type === 'open_file') {
-    const rawPath = String(params.path || '').trim();
+    const rawPath = String(params.path || params.filePath || '').trim();
+    if (!rawPath) {
+      throw new Error('File path is required');
+    }
     const resolved = path.resolve(rawPath);
     const home = path.resolve(os.homedir());
-    if (!resolved.startsWith(home) || !fs.existsSync(resolved)) {
+    if (!(resolved === home || resolved.startsWith(home + path.sep)) || !fs.existsSync(resolved)) {
       throw new Error('File must exist inside your user home directory');
     }
     if (isWin) {
