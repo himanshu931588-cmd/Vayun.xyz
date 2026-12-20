@@ -2437,8 +2437,9 @@ async function executeSkydiveStep(step) {
 
   if (type === 'write_desktop_note') {
     const desktopDir = path.join(os.homedir(), 'Desktop');
-    const safeName = String(params.filename || 'vayun_skydive_note.md').replace(/[^a-zA-Z0-9._-]/g, '_');
-    const targetPath = path.join(desktopDir, safeName);
+    let safeName = String(params.filename || 'vayun_skydive_note.md').replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '');
+    if (!/\.(md|txt)$/i.test(safeName)) safeName += '.md';
+    const targetPath = path.join(desktopDir, safeName || 'vayun_skydive_note.md');
     const body = String(params.content || '# Vayun Skydive Note\n');
     fs.mkdirSync(desktopDir, { recursive: true });
     fs.writeFileSync(targetPath, body, 'utf8');
