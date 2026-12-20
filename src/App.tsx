@@ -535,7 +535,7 @@ export function App() {
           <span>
             🎄 vayun.xyz_ Skydive Holiday Edition • Windows &amp; Chrome AI Controller
           </span>
-          <span className="text-amber-400/90">
+          <span className={isLight ? 'text-emerald-700 font-semibold' : 'text-amber-400/90'}>
             ❄️ Merry Christmas! 100% Free Forever • Zero Subscription • Built for Bharat
           </span>
         </div>
