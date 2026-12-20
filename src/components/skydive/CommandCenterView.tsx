@@ -80,6 +80,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
   const [isRunning, setIsRunning] = useState(false);
   const abortRef = useRef(false);
   const recognitionRef = useRef<any>(null);
+  const cmdInputRef = useRef<HTMLInputElement>(null);
 
   // Layer 2: WebRTC Video + Parallel Audio Stream
   const [webrtcActive, setWebrtcActive] = useState(false);
@@ -135,6 +136,13 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
       }
     }
   }, [killSwitchTriggered]);
+
+  // Focus command input on Ctrl+K custom event
+  useEffect(() => {
+    const onFocusCmd = () => cmdInputRef.current?.focus();
+    window.addEventListener('skydive-focus-command', onFocusCmd);
+    return () => window.removeEventListener('skydive-focus-command', onFocusCmd);
+  }, []);
 
   // Execute command passed from Bharat Hub or Control Deck
   useEffect(() => {
@@ -805,6 +813,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               </button>
 
               <input
+                ref={cmdInputRef}
                 type="text"
                 value={command}
                 onChange={(e) => setCommand(e.target.value)}
