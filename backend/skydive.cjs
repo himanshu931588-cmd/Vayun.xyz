@@ -1558,7 +1558,16 @@ const VALID_STEP_TYPES = new Set([
 
 async function planSkydiveActions(command, modelId = 'auto-smart', imageBase64 = null, apiKeys = {}) {
   resetKillSwitch();
-  const basePlan = deterministicPlan(command);
+  const trimmedCmd = String(command || '').trim();
+  if (!trimmedCmd) {
+    return {
+      summary: 'Enter a desktop or browser command to begin',
+      modelUsed: modelId || 'vayun-skydive-core',
+      engine: 'vayun-skydive-core',
+      steps: []
+    };
+  }
+  const basePlan = deterministicPlan(trimmedCmd);
 
   const commandSafety = classifyActionSafety({ type: 'command', title: command, params: {} }, command);
   if (commandSafety.verdict === 'BLOCKED') {
