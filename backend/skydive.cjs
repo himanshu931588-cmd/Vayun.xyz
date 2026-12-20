@@ -2099,6 +2099,16 @@ async function executeSkydiveStep(step) {
             await execFileAsync('powershell', ['-NoProfile', '-Command', `Start-Process 'powershell'`], 6000);
             return { ok: true, durationMs: Date.now() - started, output: 'Launched Windows PowerShell' };
           }
+          const localFallbackBins = {
+            code: path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Microsoft VS Code', 'Code.exe'),
+            chrome: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+            brave: 'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe'
+          };
+          const fallbackExe = localFallbackBins[fastTarget];
+          if (fallbackExe && fs.existsSync(fallbackExe)) {
+            await execFileAsync('powershell', ['-NoProfile', '-Command', `Start-Process '${fallbackExe.replace(/'/g, "''")}'`], 6000);
+            return { ok: true, durationMs: Date.now() - started, output: `Launched ${rawQuery} (${fallbackExe})` };
+          }
         }
       }
 
