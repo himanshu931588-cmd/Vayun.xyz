@@ -1,4 +1,4 @@
-// Vayun Skydive Chrome/Edge Side Panel Logic
+// Vayun Skydive — Full Windows + Chrome Extension Controller
 
 const state = {
   bridgeUrl: 'http://localhost:3000',
@@ -6,11 +6,15 @@ const state = {
   geminiKey: '',
   openaiKey: '',
   lastTabScreenshot: null,
-  lastPageText: '',
-  listening: false
+  listening: false,
+  loopVoice: false
 };
 
 const $ = (id) => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 
 function addTimelineStep(title, status, output = '') {
   const box = $('timeline');
@@ -27,13 +31,6 @@ function addTimelineStep(title, status, output = '') {
   box.prepend(el);
 }
 
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
 async function probeBridge() {
   const candidates = [state.bridgeUrl, 'http://localhost:3000', 'http://127.0.0.1:5000'];
   for (const base of candidates) {
@@ -44,7 +41,7 @@ async function probeBridge() {
         state.bridgeUrl = base;
         state.bridgeOnline = true;
         $('bridge-dot').classList.remove('warn');
-        $('bridge-text').textContent = `${data.osLabel || 'Laptop'} Bridge ON`;
+        $('bridge-text').textContent = `${data.osLabel || 'Windows'} Bridge ON`;
 
         const sel = $('model-select');
         for (const m of data.installedModels || []) {
@@ -55,15 +52,16 @@ async function probeBridge() {
             sel.appendChild(opt);
           }
         }
+        syncWindowsList();
         return;
       }
     } catch {
-      // try next candidate
+      // try next
     }
   }
   state.bridgeOnline = false;
   $('bridge-dot').classList.add('warn');
-  $('bridge-text').textContent = 'Browser Mode';
+  $('bridge-text').textContent = 'Chrome Only';
 }
 
 async function loadSettings() {
@@ -84,20 +82,146 @@ async function loadSettings() {
   }
 }
 
-async function callExtensionAi(prompt, includeTabContext = true) {
-  let pageContext = '';
-  if (includeTabContext) {
-    const tabInfo = await chrome.runtime.sendMessage({ type: 'INSPECT_ACTIVE_TAB' }).catch(() => null);
-    if (tabInfo?.ok) {
-      pageContext = `\nCurrent Webpage: ${tabInfo.title} (${tabInfo.url})\nPage Text Snippet: ${tabInfo.textSnippet || ''}`;
-    }
-    const cap = await chrome.runtime.sendMessage({ type: 'CAPTURE_ACTIVE_TAB' }).catch(() => null);
-    if (cap?.ok) state.lastTabScreenshot = cap.screenshot;
+// ============================================================================
+// CHROME TABS & BOOKMARKS SYNC
+// ============================================================================
+async function syncChromeTabs() {
+  const res = await chrome.runtime.sendMessage({ type: 'LIST_TABS' }).catch(() => null);
+  const listEl = $('tabs-list');
+  listEl.innerHTML = '';
+  const tabs = res?.tabs || [];
+  $('tab-count').textContent = String(tabs.length);
+
+  for (const t of tabs) {
+    const row = document.createElement('div');
+    row.className = 'list-item';
+    row.innerHTML = `
+      <div class="list-item-main" title="${escapeHtml(t.url)}">
+        <div class="list-item-title" style="${t.active ? 'color:var(--cyan);' : ''}">${t.pinned ? '📌 ' : ''}${escapeHtml(t.title)}</div>
+        <div class="list-item-sub">${escapeHtml(t.url)}</div>
+      </div>
+      <div class="mini-btns">
+        <button class="mini-btn" data-act="mute">${t.muted ? '🔇' : '🔊'}</button>
+        <button class="mini-btn" data-act="pin">📌</button>
+        <button class="mini-btn" data-act="close" style="color:var(--crimson);">✕</button>
+      </div>
+    `;
+    row.querySelector('.list-item-main').addEventListener('click', async () => {
+      const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'switch', tabId: t.id });
+      if (r?.ok) syncChromeTabs();
+    });
+    row.querySelector('[data-act="mute"]').addEventListener('click', async () => {
+      await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'toggle_mute', tabId: t.id });
+      syncChromeTabs();
+    });
+    row.querySelector('[data-act="pin"]').addEventListener('click', async () => {
+      await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'toggle_pin', tabId: t.id });
+      syncChromeTabs();
+    });
+    row.querySelector('[data-act="close"]').addEventListener('click', async () => {
+      await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'close', tabId: t.id });
+      syncChromeTabs();
+    });
+    listEl.appendChild(row);
   }
+}
+
+async function syncBookmarks(query = '') {
+  const res = await chrome.runtime.sendMessage({ type: 'SEARCH_BOOKMARKS', query }).catch(() => null);
+  const box = $('bm-list');
+  box.innerHTML = '';
+  for (const bm of res?.bookmarks || []) {
+    const row = document.createElement('div');
+    row.className = 'list-item';
+    row.innerHTML = `
+      <div class="list-item-main">
+        <div class="list-item-title">${escapeHtml(bm.title)}</div>
+        <div class="list-item-sub">${escapeHtml(bm.url)}</div>
+      </div>
+    `;
+    row.querySelector('.list-item-main').addEventListener('click', async () => {
+      await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab', url: bm.url });
+      syncChromeTabs();
+    });
+    box.appendChild(row);
+  }
+}
+
+// ============================================================================
+// WINDOWS OS SYNC
+// ============================================================================
+async function syncWindowsList() {
+  if (!state.bridgeOnline) return;
+  try {
+    const res = await fetch(`${state.bridgeUrl}/api/skydive/execute`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ step: { type: 'list_windows' } })
+    });
+    const data = await res.json();
+    const listEl = $('win-list');
+    listEl.innerHTML = '';
+    const parsed = JSON.parse(data.output || '[]');
+    const windows = Array.isArray(parsed) ? parsed : parsed ? [parsed] : [];
+    $('win-count').textContent = String(windows.length);
+
+    for (const w of windows) {
+      const row = document.createElement('div');
+      row.className = 'list-item';
+      row.innerHTML = `
+        <div class="list-item-main">
+          <div class="list-item-title" style="color:var(--cyan);">${escapeHtml(w.app)}</div>
+          <div class="list-item-sub">${escapeHtml(w.title)}</div>
+        </div>
+        <div class="mini-btns">
+          <button class="mini-btn" data-wa="maximize">Max</button>
+          <button class="mini-btn" data-wa="minimize">Min</button>
+          <button class="mini-btn" data-wa="close" style="color:var(--crimson);">✕</button>
+        </div>
+      `;
+      row.querySelector('.list-item-main').addEventListener('click', () => runOsStep('window_action', { action: 'focus', target: w.app }));
+      row.querySelector('[data-wa="maximize"]').addEventListener('click', () => runOsStep('window_action', { action: 'maximize', target: w.app }));
+      row.querySelector('[data-wa="minimize"]').addEventListener('click', () => runOsStep('window_action', { action: 'minimize', target: w.app }));
+      row.querySelector('[data-wa="close"]').addEventListener('click', async () => {
+        await runOsStep('window_action', { action: 'close', target: w.app });
+        syncWindowsList();
+      });
+      listEl.appendChild(row);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+async function runOsStep(type, params = {}) {
+  if (!state.bridgeOnline) {
+    addTimelineStep('Windows Bridge Offline', 'error', 'Run start-skydive.bat on your laptop');
+    return null;
+  }
+  const res = await fetch(`${state.bridgeUrl}/api/skydive/execute`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ step: { type, params } })
+  });
+  const data = await res.json();
+  addTimelineStep(type, data.ok ? 'done' : 'error', data.output || data.error);
+  return data;
+}
+
+// ============================================================================
+// AI ASSISTANT (GEMINI / CHATGPT / LOCAL BRIDGE)
+// ============================================================================
+async function callExtensionAi(prompt) {
+  let pageContext = '';
+  const tabInfo = await chrome.runtime.sendMessage({ type: 'INSPECT_ACTIVE_TAB' }).catch(() => null);
+  if (tabInfo?.ok) {
+    pageContext = `\nCurrent Webpage: ${tabInfo.title} (${tabInfo.url})\nPage Text Snippet: ${tabInfo.textSnippet || ''}`;
+  }
+  const cap = await chrome.runtime.sendMessage({ type: 'CAPTURE_ACTIVE_TAB' }).catch(() => null);
+  if (cap?.ok) state.lastTabScreenshot = cap.screenshot;
 
   const chosen = $('model-select').value;
 
-  // Direct Gemini call from extension (works even if localhost server is stopped!)
   if ((chosen.startsWith('gemini:') || chosen === 'auto-smart') && state.geminiKey) {
     const modelName = chosen.startsWith('gemini:') ? chosen.replace('gemini:', '') : 'gemini-2.5-flash';
     const parts = [{ text: `${prompt}${pageContext}` }];
@@ -117,7 +241,7 @@ async function callExtensionAi(prompt, includeTabContext = true) {
         body: JSON.stringify({
           contents: [{ role: 'user', parts }],
           systemInstruction: {
-            parts: [{ text: 'You are Vayun Skydive Chrome/Edge Extension Assistant. Help clearly and concisely in English or Hinglish.' }]
+            parts: [{ text: 'You are Vayun Skydive Chrome & Windows Controller. Answer concisely in English or Hinglish.' }]
           }
         })
       }
@@ -127,19 +251,15 @@ async function callExtensionAi(prompt, includeTabContext = true) {
     if (reply) return { engine: 'gemini', reply };
   }
 
-  // Direct OpenAI ChatGPT call from extension
   if ((chosen.startsWith('openai:') || chosen === 'auto-smart') && state.openaiKey) {
     const modelName = chosen.startsWith('openai:') ? chosen.replace('openai:', '') : 'gpt-4o-mini';
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${state.openaiKey}`
-      },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.openaiKey}` },
       body: JSON.stringify({
         model: modelName,
         messages: [
-          { role: 'system', content: 'You are Vayun Skydive Browser Assistant. Be concise and helpful.' },
+          { role: 'system', content: 'You are Vayun Skydive Browser & Laptop Assistant.' },
           { role: 'user', content: `${prompt}${pageContext}` }
         ]
       })
@@ -149,7 +269,6 @@ async function callExtensionAi(prompt, includeTabContext = true) {
     if (reply) return { engine: 'chatgpt', reply };
   }
 
-  // Fallback to local Vayun bridge
   if (state.bridgeOnline) {
     const res = await fetch(`${state.bridgeUrl}/api/local-models/chat`, {
       method: 'POST',
@@ -168,11 +287,14 @@ async function callExtensionAi(prompt, includeTabContext = true) {
   return {
     engine: 'browser-core',
     reply: pageContext
-      ? `Read active tab cleanly!\n${pageContext.slice(0, 600)}\n\nAdd a free Gemini API key in "AI Keys" or start the local Vayun server for AI summaries.`
-      : 'Add a free Gemini/ChatGPT key in "AI Keys" or start local Vayun server (`start-skydive.bat`) for full AI chat.'
+      ? `Read active tab!\n${pageContext.slice(0, 600)}\n\nAdd a free Gemini API key in "AI Keys" for AI answers.`
+      : 'Add a free Gemini/ChatGPT key in "AI Keys" or start start-skydive.bat.'
   };
 }
 
+// ============================================================================
+// UNIFIED CHROME + WINDOWS COMMAND DISPATCHER
+// ============================================================================
 async function runCommand(rawCmd) {
   const cmd = (rawCmd ?? $('cmd-input').value).trim();
   if (!cmd) return;
@@ -180,20 +302,96 @@ async function runCommand(rawCmd) {
   const lower = cmd.toLowerCase();
   $('ai-reply-card').classList.add('hidden');
 
-  // 1. Browser Tab Actions (work directly in Chrome/Edge without backend!)
+  // --- CHROME NATIVE COMMANDS ---
+  if (lower === 'new tab' || lower === 'open new tab' || lower.includes('naya tab')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab' });
+    addTimelineStep('Chrome: New Tab', r?.ok ? 'done' : 'error', r?.output);
+    syncChromeTabs();
+    return;
+  }
+  if (lower.includes('incognito')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'incognito' });
+    addTimelineStep('Chrome: Incognito Window', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower === 'reload' || lower.includes('reload page') || lower.includes('refresh tab')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'reload' });
+    addTimelineStep('Chrome: Reload Tab', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower === 'go back' || lower === 'back') {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'back' });
+    addTimelineStep('Chrome: Back', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower === 'go forward' || lower === 'forward') {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'forward' });
+    addTimelineStep('Chrome: Forward', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower.includes('mute tab') || lower.includes('mute this tab') || lower.includes('unmute tab')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'toggle_mute' });
+    addTimelineStep('Chrome: Toggle Mute Tab', r?.ok ? 'done' : 'error', r?.output);
+    syncChromeTabs();
+    return;
+  }
+  if (lower.includes('pin tab') || lower.includes('pin this tab')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'toggle_pin' });
+    addTimelineStep('Chrome: Toggle Pin Tab', r?.ok ? 'done' : 'error', r?.output);
+    syncChromeTabs();
+    return;
+  }
+  if (lower.includes('duplicate tab')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'duplicate' });
+    addTimelineStep('Chrome: Duplicate Tab', r?.ok ? 'done' : 'error', r?.output);
+    syncChromeTabs();
+    return;
+  }
+  if (lower.includes('close other tabs')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'close_other_tabs' });
+    addTimelineStep('Chrome: Close Other Tabs', r?.ok ? 'done' : 'error', r?.output);
+    syncChromeTabs();
+    return;
+  }
+  if (lower.includes('zoom in')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'zoom_in' });
+    addTimelineStep('Chrome: Zoom In', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower.includes('zoom out')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'zoom_out' });
+    addTimelineStep('Chrome: Zoom Out', r?.ok ? 'done' : 'error', r?.output);
+    return;
+  }
+  if (lower.startsWith('switch to ') && lower.includes('tab')) {
+    const q = lower.replace(/^switch to\s+/, '').replace(/\s*tab$/, '').trim();
+    const res = await chrome.runtime.sendMessage({ type: 'LIST_TABS' });
+    const match = (res?.tabs || []).find((t) => t.title.toLowerCase().includes(q) || t.url.toLowerCase().includes(q));
+    if (match) {
+      const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'switch', tabId: match.id });
+      addTimelineStep(`Switch to "${match.title}"`, r?.ok ? 'done' : 'error');
+      syncChromeTabs();
+      return;
+    }
+  }
+  if (lower.includes('close tab') || lower.includes('close this tab')) {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'close' });
+    addTimelineStep('Chrome: Close Tab', r?.ok ? 'done' : 'error', r?.output);
+    syncChromeTabs();
+    return;
+  }
   if (lower.includes('capture tab') || lower.includes('screenshot tab')) {
     const res = await chrome.runtime.sendMessage({ type: 'CAPTURE_ACTIVE_TAB' });
     if (res?.ok) {
       state.lastTabScreenshot = res.screenshot;
       $('tab-preview').innerHTML = `<img src="${res.screenshot}" alt="Active tab" />`;
-      addTimelineStep('Capture visible browser tab', 'done', res.title);
+      addTimelineStep('Capture visible Chrome tab', 'done', res.title);
     } else {
-      addTimelineStep('Capture browser tab', 'error', res?.error);
+      addTimelineStep('Capture tab', 'error', res?.error);
     }
     return;
   }
-
-  if (lower === 'read page' || lower.includes('inspect page')) {
+  if (lower === 'read page' || lower.includes('inspect page') || lower === 'read dom') {
     const res = await chrome.runtime.sendMessage({ type: 'INSPECT_ACTIVE_TAB' });
     if (res?.ok) {
       renderDomElements(res.elements || []);
@@ -203,37 +401,28 @@ async function runCommand(rawCmd) {
     }
     return;
   }
-
   if (lower.startsWith('scroll ')) {
     const dir = lower.includes('up') ? 'up' : lower.includes('top') ? 'top' : lower.includes('bottom') ? 'bottom' : 'down';
     const res = await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'scroll', direction: dir });
     addTimelineStep(`Scroll page ${dir}`, res?.ok ? 'done' : 'error', res?.output || res?.error);
     return;
   }
-
   if (lower.startsWith('click ')) {
     const target = cmd.slice(6).trim();
     const res = await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'click', selector: target });
     addTimelineStep(`Click "${target}" on webpage`, res?.ok ? 'done' : 'error', res?.output || res?.error);
     return;
   }
-
-  if (lower.includes('close tab')) {
-    const res = await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'close_tab' });
-    addTimelineStep('Close active tab', res?.ok ? 'done' : 'error', res?.output || res?.error);
-    return;
-  }
-
   if (lower.includes('summarize') || lower.includes('explain') || lower.startsWith('ask ')) {
-    addTimelineStep('Analyzing active webpage with AI...', 'running');
-    const ai = await callExtensionAi(cmd, true);
+    addTimelineStep('Analyzing webpage with AI...', 'running');
+    const ai = await callExtensionAi(cmd);
     $('ai-reply-card').classList.remove('hidden');
     $('ai-reply').textContent = `[${ai.engine}]\n${ai.reply}`;
     addTimelineStep(`AI Summary (${ai.engine})`, 'done', 'Displayed below');
     return;
   }
 
-  // 2. Laptop OS Bridge Commands (apps, windows, brightness, volume, files)
+  // --- WINDOWS OS BRIDGE COMMANDS ---
   if (state.bridgeOnline) {
     try {
       const planRes = await fetch(`${state.bridgeUrl}/api/skydive/plan`, {
@@ -261,22 +450,23 @@ async function runCommand(rawCmd) {
         const data = await execRes.json();
         addTimelineStep(step.title, data.ok ? 'done' : 'error', data.output || data.error);
       }
+      syncWindowsList();
       return;
     } catch {
       // fall through
     }
   }
 
-  // 3. Offline browser portal / search fallback if Node server is offline
+  // --- BROWSER FALLBACK ---
   if (lower.includes('digilocker')) {
-    await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'open_url', url: 'https://www.digilocker.gov.in' });
-    addTimelineStep('Open DigiLocker in new tab', 'done');
+    await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab', url: 'https://www.digilocker.gov.in' });
+    addTimelineStep('Opened DigiLocker in Chrome tab', 'done');
   } else if (lower.startsWith('search ')) {
     const q = encodeURIComponent(cmd.slice(7).trim());
-    await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'open_url', url: `https://www.google.com/search?q=${q}` });
-    addTimelineStep(`Google search "${cmd.slice(7).trim()}"`, 'done');
+    await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab', url: `https://www.google.com/search?q=${q}` });
+    addTimelineStep(`Google Search "${cmd.slice(7).trim()}"`, 'done');
   } else {
-    const ai = await callExtensionAi(cmd, true);
+    const ai = await callExtensionAi(cmd);
     $('ai-reply-card').classList.remove('hidden');
     $('ai-reply').textContent = `[${ai.engine}]\n${ai.reply}`;
     addTimelineStep(`Answered via ${ai.engine}`, 'done');
@@ -286,10 +476,6 @@ async function runCommand(rawCmd) {
 function renderDomElements(elements) {
   const container = $('dom-elements');
   container.innerHTML = '';
-  if (!elements.length) {
-    container.innerHTML = '<span style="font-size:11px;color:var(--muted);">No interactive elements detected in current viewport.</span>';
-    return;
-  }
   for (const el of elements) {
     const chip = document.createElement('span');
     chip.className = 'chip';
@@ -309,6 +495,12 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
     btn.classList.add('active');
     $(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+    if (btn.dataset.tab === 'chrome') {
+      syncChromeTabs();
+      syncBookmarks();
+    } else if (btn.dataset.tab === 'windows') {
+      syncWindowsList();
+    }
   });
 });
 
@@ -322,16 +514,35 @@ document.querySelectorAll('#quick-chips .chip').forEach((c) => {
   c.addEventListener('click', () => runCommand(c.dataset.cmd));
 });
 
+document.querySelectorAll('[data-tabact]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: btn.dataset.tabact });
+    addTimelineStep(`Chrome: ${btn.textContent}`, r?.ok ? 'done' : 'error', r?.output || r?.error);
+    syncChromeTabs();
+  });
+});
+
+document.querySelectorAll('[data-chromepage]').forEach((chip) => {
+  chip.addEventListener('click', async () => {
+    await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'open_chrome_page', url: chip.dataset.chromepage });
+    syncChromeTabs();
+  });
+});
+
 document.querySelectorAll('[data-os]').forEach((btn) => {
   btn.addEventListener('click', () => runCommand(btn.dataset.os));
 });
 
 document.querySelectorAll('[data-url]').forEach((btn) => {
   btn.addEventListener('click', async () => {
-    await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'open_url', url: btn.dataset.url });
+    await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab', url: btn.dataset.url });
     addTimelineStep(`Opened ${btn.textContent}`, 'done');
   });
 });
+
+$('btn-refresh-tabs').addEventListener('click', syncChromeTabs);
+$('bm-search').addEventListener('input', (e) => syncBookmarks(e.target.value));
+$('btn-sync-win').addEventListener('click', syncWindowsList);
 
 $('btn-cap-tab').addEventListener('click', () => runCommand('Capture tab'));
 $('btn-read-dom').addEventListener('click', () => runCommand('Read page'));
@@ -340,7 +551,7 @@ $('btn-scroll-down').addEventListener('click', () => runCommand('Scroll down'));
 $('btn-dom-fill').addEventListener('click', async () => {
   const txt = $('dom-type-text').value;
   if (!txt) return;
-  const res = await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'fill', text: txt });
+  const res = await chrome.runtime.sendMessage({ type: 'RUN_TAB_ACTION', action: 'fill', text: txt, pressEnter: true });
   addTimelineStep('Fill active page input', res?.ok ? 'done' : 'error', res?.output || res?.error);
 });
 
@@ -349,6 +560,8 @@ $('btn-open-web').addEventListener('click', () => {
 });
 
 $('btn-kill').addEventListener('click', async () => {
+  state.loopVoice = false;
+  $('btn-loop').style.borderColor = '';
   await chrome.runtime.sendMessage({ type: 'GLOBAL_KILL_SWITCH' });
   if (state.bridgeOnline) {
     fetch(`${state.bridgeUrl}/api/skydive/kill-switch`, {
@@ -372,8 +585,7 @@ $('btn-save-keys').addEventListener('click', async () => {
   probeBridge();
 });
 
-// Voice Mic
-$('btn-mic').addEventListener('click', () => {
+function startVoiceOnce() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     addTimelineStep('Voice Mic', 'error', 'SpeechRecognition unavailable; type command.');
@@ -383,20 +595,30 @@ $('btn-mic').addEventListener('click', () => {
   rec.lang = 'en-IN';
   rec.interimResults = true;
   $('btn-mic').classList.add('listening');
-  rec.onresult = (ev) => {
+  rec.onresult = async (ev) => {
     const t = Array.from(ev.results).map((r) => r[0].transcript).join('');
     $('cmd-input').value = t;
     if (ev.results[ev.results.length - 1]?.isFinal) {
       $('btn-mic').classList.remove('listening');
-      runCommand(t);
+      await runCommand(t);
+      if (state.loopVoice) setTimeout(startVoiceOnce, 600);
     }
   };
   rec.onerror = () => $('btn-mic').classList.remove('listening');
   rec.onend = () => $('btn-mic').classList.remove('listening');
   rec.start();
+}
+
+$('btn-mic').addEventListener('click', startVoiceOnce);
+$('btn-loop').addEventListener('click', () => {
+  state.loopVoice = !state.loopVoice;
+  $('btn-loop').style.borderColor = state.loopVoice ? 'var(--crimson)' : '';
+  $('btn-loop').style.color = state.loopVoice ? 'var(--crimson)' : '';
+  if (state.loopVoice) startVoiceOnce();
 });
 
 (async () => {
   await loadSettings();
   await probeBridge();
+  syncChromeTabs();
 })();

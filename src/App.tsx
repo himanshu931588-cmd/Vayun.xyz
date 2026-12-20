@@ -14,7 +14,8 @@ import {
   Puzzle,
   Download,
   Copy,
-  PanelRightOpen
+  PanelRightOpen,
+  Snowflake
 } from 'lucide-react';
 import { BrandLockup } from './components/common/BrandLockup';
 import { ToastContainer, notifyToast } from './components/common/Toast';
@@ -22,6 +23,7 @@ import { CommandCenterView } from './components/skydive/CommandCenterView';
 import { SystemControlDeck } from './components/skydive/SystemControlDeck';
 import { ModelsAndTechView } from './components/skydive/ModelsAndTechView';
 import { BharatFreeHubView } from './components/skydive/BharatFreeHubView';
+import { ChristmasLightsGarland, ChristmasSnowCanvas } from './components/skydive/ChristmasThemeOverlay';
 import { ApiKeysConfig, DiscoveryPayload, SkydiveTab } from './components/skydive/types';
 
 export function App() {
@@ -40,6 +42,7 @@ export function App() {
   });
   const [isKeyModalOpen, setIsKeyModalOpen] = useState(false);
   const [isExtModalOpen, setIsExtModalOpen] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(true);
   const [killSwitchTriggered, setKillSwitchTriggered] = useState(false);
   const [pendingCommand, setPendingCommand] = useState<string | null>(null);
   const lastEscRef = useRef<number>(0);
@@ -131,25 +134,28 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col font-sans transition-colors ${
+      className={`min-h-screen flex flex-col font-sans transition-colors relative ${
         isLight
-          ? 'bg-puzzle-light text-[#0B0D12] selection:bg-[#1CC8FF]/25'
-          : 'bg-puzzle-dark text-[#F4F7FA] selection:bg-[#1CC8FF]/25'
+          ? 'bg-puzzle-light text-[#0B0D12] selection:bg-emerald-500/25'
+          : 'bg-puzzle-dark text-[#F4F7FA] selection:bg-emerald-500/25'
       }`}
     >
-      {/* Top Skydive Workstation Header */}
+      <ChristmasSnowCanvas enabled={snowEnabled} theme={theme} />
+
+      {/* Top Skydive Holiday Workstation Header */}
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-md ${
-          isLight ? 'bg-white/90 border-[#CBD5E1]' : 'bg-[#0B0D12]/90 border-[#222838]'
+          isLight ? 'bg-white/90 border-emerald-200' : 'bg-[#08120E]/90 border-[#1E3A2F]'
         }`}
       >
+        <ChristmasLightsGarland theme={theme} />
         <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Brand + OS Badge */}
+          {/* Left: Brand + Holiday OS Badge */}
           <div className="flex items-center gap-3">
             <BrandLockup theme={theme} onClick={() => setActiveTab('command')} />
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-semibold border-[#222838]/60 bg-[#1CC8FF]/10 text-[#1CC8FF]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>SKYDIVE • {discovery?.osLabel?.toUpperCase() || 'LOCALHOST'} • ₹0 FREE</span>
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-semibold border-amber-400/40 bg-gradient-to-r from-[#E51A24]/15 via-emerald-500/15 to-amber-400/15 text-amber-300">
+              <span>🎄</span>
+              <span>MERRY CHRISTMAS • {discovery?.osLabel?.toUpperCase() || 'LOCALHOST'} • ₹0</span>
             </div>
           </div>
 
@@ -166,11 +172,11 @@ export function App() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-mono flex items-center gap-1.5 transition-all ${
                     active
                       ? isLight
-                        ? 'bg-[#0284C7] text-white font-semibold shadow-sm'
-                        : 'bg-[#1CC8FF] text-[#0B0D12] font-semibold shadow-[0_0_16px_rgba(28,200,255,0.28)]'
+                        ? 'bg-gradient-to-r from-[#E51A24] to-emerald-600 text-white font-semibold shadow-sm'
+                        : 'bg-gradient-to-r from-[#E51A24] via-rose-600 to-emerald-600 text-white font-semibold shadow-[0_0_18px_rgba(229,26,36,0.35)]'
                       : isLight
-                      ? 'text-[#334155] hover:bg-[#F1F5F9]'
-                      : 'text-[#9AA4B2] hover:text-[#F4F7FA] hover:bg-[#131722]'
+                      ? 'text-[#334155] hover:bg-emerald-50'
+                      : 'text-[#CBD5E1] hover:text-white hover:bg-[#13221B]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -277,6 +283,21 @@ export function App() {
               title="Refresh local runtimes"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isProbing ? 'animate-spin' : ''}`} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSnowEnabled((s) => !s)}
+              className={`p-2 rounded-xl border ${
+                snowEnabled
+                  ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#38BDF8]'
+                  : isLight
+                  ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#64748B]'
+                  : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
+              }`}
+              title={snowEnabled ? 'Pause Snowfall' : 'Enable Snowfall'}
+            >
+              <Snowflake className={`w-3.5 h-3.5 ${snowEnabled ? 'animate-spin' : ''}`} style={{ animationDuration: '9s' }} />
             </button>
 
             <button
@@ -498,18 +519,18 @@ export function App() {
         </div>
       )}
 
-      {/* Minimal Footer */}
+      {/* Minimal Holiday Footer */}
       <footer
-        className={`border-t px-4 py-3 text-[11px] font-mono ${
-          isLight ? 'border-[#CBD5E1] text-[#475569]' : 'border-[#222838] text-[#9AA4B2]'
+        className={`relative z-20 border-t px-4 py-3 text-[11px] font-mono ${
+          isLight ? 'border-emerald-200 text-[#334155] bg-white/70' : 'border-[#1E3A2F] text-[#9AA4B2] bg-[#08120E]/70'
         }`}
       >
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
           <span>
-            vayun.xyz_ Skydive • 5-Layer Local AI Desktop Commander (Windows &amp; macOS)
+            🎄 vayun.xyz_ Skydive Holiday Edition • Windows &amp; Chrome AI Controller
           </span>
-          <span>
-            100% Free Forever • Zero Subscription • Built for Students, Developers &amp; Bharat
+          <span className="text-amber-400/90">
+            ❄️ Merry Christmas! 100% Free Forever • Zero Subscription • Built for Bharat
           </span>
         </div>
       </footer>

@@ -7,7 +7,10 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 340px;
-      background: #0B0D12;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(229, 26, 36, 0.2), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.2), transparent 45%),
+        #07100D;
       color: #F4F7FA;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       padding: 14px;
@@ -16,23 +19,23 @@
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .head {
       display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid #222838; padding-bottom: 10px; margin-bottom: 10px;
+      border-bottom: 1px solid #1E3A2F; padding-bottom: 10px; margin-bottom: 10px;
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
-    .brand img { width: 24px; height: 24px; border-radius: 6px; }
-    .pill { font-size: 10px; color: #10B981; border: 1px solid rgba(16,185,129,0.3); padding: 2px 7px; border-radius: 999px; }
+    .brand img { width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.6); }
+    .pill { font-size: 10px; color: #FBBF24; border: 1px solid rgba(251,191,36,0.4); background: rgba(229,26,36,0.18); padding: 2px 7px; border-radius: 999px; }
     .row { display: flex; gap: 6px; margin-bottom: 10px; }
     input {
-      flex: 1; background: #131722; border: 1px solid #222838; color: #F4F7FA;
+      flex: 1; background: #0D1A15; border: 1px solid #1E3A2F; color: #F4F7FA;
       border-radius: 8px; padding: 7px 9px; font-size: 12px; outline: none;
     }
-    input:focus { border-color: #1CC8FF; }
+    input:focus { border-color: #10B981; }
     button {
-      background: #131722; border: 1px solid #222838; color: #F4F7FA;
+      background: #0D1A15; border: 1px solid #1E3A2F; color: #F4F7FA;
       border-radius: 8px; padding: 7px 10px; cursor: pointer; font-size: 11px;
     }
-    button:hover { border-color: #1CC8FF; }
-    .btn-cyan { background: #1CC8FF; color: #0B0D12; border-color: #1CC8FF; font-weight: 700; }
+    button:hover { border-color: #FBBF24; }
+    .btn-cyan { background: linear-gradient(90deg, #E51A24, #10B981); color: #ffffff; border-color: #FBBF24; font-weight: 700; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
     .status { font-size: 10px; color: #9AA4B2; min-height: 16px; margin-bottom: 8px; }
   </style>
@@ -41,9 +44,9 @@
   <div class="head">
     <div class="brand">
       <img src="icon48.png" alt="Skydive" />
-      <span>Vayun Skydive</span>
+      <span>🎄 Vayun Skydive</span>
     </div>
-    <span class="pill mono">₹0 FREE</span>
+    <span class="pill mono">❄️ ₹0 FREE</span>
   </div>
 
   <div class="row">

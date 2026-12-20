@@ -1,4 +1,4 @@
-// Vayun Skydive Extension — Background Service Worker (Manifest V3)
+// Vayun Skydive Extension — Full Chrome + Windows Bridge Service Worker (MV3)
 
 async function enableSidePanelBehavior() {
   try {
@@ -21,7 +21,7 @@ chrome.runtime.onInstalled.addListener(() => {
     });
     chrome.contextMenus.create({
       id: 'skydive-open-panel',
-      title: 'Open Vayun Skydive Side Panel',
+      title: 'Open Vayun Skydive Control Panel',
       contexts: ['page', 'action']
     });
   });
@@ -39,7 +39,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     try {
       await chrome.sidePanel.open({ windowId: tab.windowId });
     } catch {
-      // ignore if browser blocks programmatic open outside user gesture
+      // ignore if outside user gesture
     }
   }
 });
@@ -60,8 +60,135 @@ async function ensureContentScript(tabId) {
   }
 }
 
-chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {
+    if (msg.type === 'LIST_TABS') {
+      const tabs = await chrome.tabs.query({});
+      sendResponse({
+        ok: true,
+        tabs: tabs.map((t) => ({
+          id: t.id,
+          windowId: t.windowId,
+          title: t.title || 'New Tab',
+          url: t.url || '',
+          active: Boolean(t.active),
+          pinned: Boolean(t.pinned),
+          muted: Boolean(t.mutedInfo?.muted)
+        }))
+      });
+      return;
+    }
+
+    if (msg.type === 'SEARCH_BOOKMARKS') {
+      const q = (msg.query || '').trim();
+      const items = q
+        ? await chrome.bookmarks.search(q)
+        : await chrome.bookmarks.getRecent(16);
+      sendResponse({
+        ok: true,
+        bookmarks: items
+          .filter((b) => b.url)
+          .slice(0, 20)
+          .map((b) => ({ id: b.id, title: b.title || b.url, url: b.url }))
+      });
+      return;
+    }
+
+    if (msg.type === 'TAB_CONTROL') {
+      const action = msg.action;
+      const targetTab = msg.tabId ? await chrome.tabs.get(msg.tabId).catch(() => null) : await getActiveTab();
+
+      if (action === 'new_tab') {
+        const created = await chrome.tabs.create({ url: msg.url || 'chrome://newtab' });
+        sendResponse({ ok: true, output: `Opened new tab`, tabId: created.id });
+        return;
+      }
+
+      if (action === 'incognito') {
+        await chrome.windows.create({ incognito: true, url: msg.url || undefined });
+        sendResponse({ ok: true, output: 'Opened Incognito Chrome window' });
+        return;
+      }
+
+      if (action === 'open_chrome_page') {
+        await chrome.tabs.create({ url: msg.url });
+        sendResponse({ ok: true, output: `Opened ${msg.url}` });
+        return;
+      }
+
+      if (!targetTab?.id) {
+        sendResponse({ ok: false, error: 'Target tab not found' });
+        return;
+      }
+
+      if (action === 'switch') {
+        await chrome.windows.update(targetTab.windowId, { focused: true });
+        await chrome.tabs.update(targetTab.id, { active: true });
+        sendResponse({ ok: true, output: `Switched to "${targetTab.title}"` });
+        return;
+      }
+
+      if (action === 'close') {
+        await chrome.tabs.remove(targetTab.id);
+        sendResponse({ ok: true, output: `Closed tab "${targetTab.title}"` });
+        return;
+      }
+
+      if (action === 'reload') {
+        await chrome.tabs.reload(targetTab.id, { bypassCache: Boolean(msg.hard) });
+        sendResponse({ ok: true, output: `Reloaded "${targetTab.title}"` });
+        return;
+      }
+
+      if (action === 'back') {
+        await chrome.tabs.goBack(targetTab.id).catch(() => {});
+        sendResponse({ ok: true, output: 'Navigated Back' });
+        return;
+      }
+
+      if (action === 'forward') {
+        await chrome.tabs.goForward(targetTab.id).catch(() => {});
+        sendResponse({ ok: true, output: 'Navigated Forward' });
+        return;
+      }
+
+      if (action === 'toggle_mute') {
+        const nextMuted = typeof msg.muted === 'boolean' ? msg.muted : !targetTab.mutedInfo?.muted;
+        await chrome.tabs.update(targetTab.id, { muted: nextMuted });
+        sendResponse({ ok: true, output: nextMuted ? `Muted "${targetTab.title}"` : `Unmuted "${targetTab.title}"` });
+        return;
+      }
+
+      if (action === 'toggle_pin') {
+        const nextPin = typeof msg.pinned === 'boolean' ? msg.pinned : !targetTab.pinned;
+        await chrome.tabs.update(targetTab.id, { pinned: nextPin });
+        sendResponse({ ok: true, output: nextPin ? `Pinned tab` : `Unpinned tab` });
+        return;
+      }
+
+      if (action === 'duplicate') {
+        await chrome.tabs.duplicate(targetTab.id);
+        sendResponse({ ok: true, output: `Duplicated "${targetTab.title}"` });
+        return;
+      }
+
+      if (action === 'zoom_in' || action === 'zoom_out' || action === 'zoom_reset') {
+        const cur = await chrome.tabs.getZoom(targetTab.id);
+        const next = action === 'zoom_reset' ? 1 : action === 'zoom_in' ? Math.min(2.5, cur + 0.15) : Math.max(0.5, cur - 0.15);
+        await chrome.tabs.setZoom(targetTab.id, next);
+        sendResponse({ ok: true, output: `Tab zoom set to ${Math.round(next * 100)}%` });
+        return;
+      }
+
+      if (action === 'close_other_tabs') {
+        const all = await chrome.tabs.query({ currentWindow: true });
+        const toClose = all.filter((t) => t.id !== targetTab.id && !t.pinned).map((t) => t.id);
+        if (toClose.length > 0) await chrome.tabs.remove(toClose);
+        sendResponse({ ok: true, output: `Closed ${toClose.length} other unpinned tab(s)` });
+        return;
+      }
+    }
+
     if (msg.type === 'CAPTURE_ACTIVE_TAB') {
       const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
       const tab = await getActiveTab();
@@ -72,7 +199,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'INSPECT_ACTIVE_TAB') {
       const tab = await getActiveTab();
       if (!tab?.id || !/^https?:\/\//i.test(tab.url || '')) {
-        sendResponse({ ok: false, error: 'Open a normal webpage tab (http/https) to inspect.' });
+        sendResponse({ ok: false, error: 'Open a normal webpage tab (http/https) to inspect DOM.' });
         return;
       }
       await ensureContentScript(tab.id);
@@ -101,7 +228,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       }
 
       if (!/^https?:\/\//i.test(tab.url || '')) {
-        sendResponse({ ok: false, error: 'Cannot inject action on chrome:// or edge:// internal page.' });
+        sendResponse({ ok: false, error: 'Cannot inject script on chrome:// or edge:// internal page.' });
         return;
       }
 
@@ -111,6 +238,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         action: msg.action,
         selector: msg.selector,
         text: msg.text,
+        pressEnter: Boolean(msg.pressEnter),
         direction: msg.direction,
         label: msg.label
       });

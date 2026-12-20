@@ -1,4 +1,4 @@
-// Vayun Skydive Extension — In-Page HUD Overlay & DOM Control Script
+// Vayun Skydive Extension — In-Page HUD Overlay & Deep DOM Automation
 
 if (!window.__vayunSkydiveContentLoaded) {
   window.__vayunSkydiveContentLoaded = true;
@@ -57,11 +57,10 @@ if (!window.__vayunSkydiveContentLoaded) {
     setTimeout(clearHud, 2600);
   }
 
-  function findElementByQuery(query) {
+  function findElementByQuery(query, preferInput = false) {
     const q = String(query || '').trim().toLowerCase();
     if (!q) return null;
 
-    // Try CSS selector if it looks like one
     if (/^[#.\[]/.test(q)) {
       try {
         const direct = document.querySelector(query);
@@ -71,59 +70,51 @@ if (!window.__vayunSkydiveContentLoaded) {
       }
     }
 
-    const candidates = Array.from(
-      document.querySelectorAll('button, a, input, textarea, select, [role="button"], [role="link"]')
-    ).filter((el) => {
+    const selector = preferInput
+      ? 'input:not([type="hidden"]), textarea, [contenteditable="true"], select'
+      : 'button, a, input, textarea, select, [role="button"], [role="link"], [role="tab"]';
+
+    const candidates = Array.from(document.querySelectorAll(selector)).filter((el) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     });
 
+    const getLabel = (el) =>
+      (
+        el.innerText ||
+        el.getAttribute('aria-label') ||
+        el.getAttribute('placeholder') ||
+        el.getAttribute('title') ||
+        el.getAttribute('name') ||
+        el.value ||
+        ''
+      )
+        .trim()
+        .toLowerCase();
+
     return (
-      candidates.find((el) => {
-        const txt = (
-          el.innerText ||
-          el.getAttribute('aria-label') ||
-          el.getAttribute('placeholder') ||
-          el.getAttribute('name') ||
-          el.value ||
-          ''
-        )
-          .trim()
-          .toLowerCase();
-        return txt === q;
-      }) ||
-      candidates.find((el) => {
-        const txt = (
-          el.innerText ||
-          el.getAttribute('aria-label') ||
-          el.getAttribute('placeholder') ||
-          el.getAttribute('name') ||
-          el.value ||
-          ''
-        )
-          .trim()
-          .toLowerCase();
-        return txt.includes(q);
-      }) ||
+      candidates.find((el) => getLabel(el) === q) ||
+      candidates.find((el) => getLabel(el).includes(q)) ||
       null
     );
   }
 
   function inspectDom() {
     const elements = Array.from(
-      document.querySelectorAll('button, a, input, textarea, select, [role="button"]')
+      document.querySelectorAll('button, a, input:not([type="hidden"]), textarea, select, [role="button"], [role="tab"]')
     )
       .filter((el) => {
         const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.top >= 0 && r.top <= window.innerHeight + 300;
+        return r.width > 0 && r.height > 0 && r.top >= 0 && r.top <= window.innerHeight + 350;
       })
-      .slice(0, 28)
+      .slice(0, 32)
       .map((el, idx) => {
         const r = el.getBoundingClientRect();
         const label = (
           el.innerText ||
           el.getAttribute('aria-label') ||
           el.getAttribute('placeholder') ||
+          el.getAttribute('title') ||
           el.getAttribute('name') ||
           el.tagName
         )
@@ -140,11 +131,10 @@ if (!window.__vayunSkydiveContentLoaded) {
       })
       .filter((item) => item.label);
 
-    const textSnippet = (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 2200);
+    const textSnippet = (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 2600);
     return { elements, textSnippet };
   }
 
-  // Double-Tap Esc Kill-Switch inside webpages
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       const now = Date.now();
@@ -187,7 +177,7 @@ if (!window.__vayunSkydiveContentLoaded) {
       }
 
       if (msg.action === 'highlight' || msg.action === 'click') {
-        const el = findElementByQuery(msg.selector || msg.text);
+        const el = findElementByQuery(msg.selector || msg.text, false);
         if (!el) {
           sendResponse({ ok: false, error: `Element "${msg.selector || msg.text}" not found on page` });
           return;
@@ -195,7 +185,7 @@ if (!window.__vayunSkydiveContentLoaded) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         showHudHighlight(el, msg.action === 'click' ? `CLICK // ${msg.selector || msg.text}` : msg.label || 'SKYDIVE');
         if (msg.action === 'click') {
-          setTimeout(() => el.click(), 180);
+          setTimeout(() => el.click(), 160);
           sendResponse({ ok: true, output: `Clicked "${msg.selector || msg.text}" on page` });
         } else {
           sendResponse({ ok: true, output: `Highlighted "${msg.selector || msg.text}"` });
@@ -205,18 +195,34 @@ if (!window.__vayunSkydiveContentLoaded) {
 
       if (msg.action === 'fill') {
         const el =
-          findElementByQuery(msg.selector) ||
-          document.querySelector('input:not([type="hidden"]), textarea');
+          (msg.selector ? findElementByQuery(msg.selector, true) : null) ||
+          document.querySelector('input[type="search"], input[name="q"], input[name="search_query"], input:not([type="hidden"]), textarea');
         if (!el) {
           sendResponse({ ok: false, error: 'No visible text input found on page' });
           return;
         }
         el.focus();
         showHudHighlight(el, `TYPE // ${String(msg.text || '').slice(0, 20)}`);
-        el.value = msg.text || '';
+        if (el.isContentEditable) {
+          el.textContent = msg.text || '';
+        } else {
+          const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+          if (el.tagName === 'INPUT' && nativeSetter) {
+            nativeSetter.call(el, msg.text || '');
+          } else {
+            el.value = msg.text || '';
+          }
+        }
         el.dispatchEvent(new Event('input', { bubbles: true }));
         el.dispatchEvent(new Event('change', { bubbles: true }));
-        sendResponse({ ok: true, output: `Filled "${String(msg.text || '').slice(0, 32)}" into page input` });
+        if (msg.pressEnter) {
+          el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+          el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+          if (el.form && typeof el.form.requestSubmit === 'function') {
+            el.form.requestSubmit();
+          }
+        }
+        sendResponse({ ok: true, output: `Typed "${String(msg.text || '').slice(0, 32)}" into page` });
         return;
       }
     }

@@ -85,6 +85,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
   const [noteFilename, setNoteFilename] = useState('skydive_notes.md');
   const [noteContent, setNoteContent] = useState('');
   const [installedApps, setInstalledApps] = useState<InstalledAppItem[]>([]);
+  const [topProcesses, setTopProcesses] = useState<{ name: string; pid: number; ramMb: number }[]>([]);
   const [appQuery, setAppQuery] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -100,12 +101,13 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
   const refreshAll = async () => {
     setLoading(true);
     try {
-      const [telRes, winRes, dirRes, clipRes, appsRes] = await Promise.all([
+      const [telRes, winRes, dirRes, clipRes, appsRes, procRes] = await Promise.all([
         fetch('/api/skydive/telemetry').then((r) => r.json()).catch(() => null),
         runStep('list_windows').catch(() => null),
         fetch(`/api/skydive/files?folder=${folderTab}`).then((r) => r.json()).catch(() => null),
         runStep('get_clipboard').catch(() => null),
-        fetch('/api/skydive/apps').then((r) => r.json()).catch(() => null)
+        fetch('/api/skydive/apps').then((r) => r.json()).catch(() => null),
+        runStep('top_processes').catch(() => null)
       ]);
       if (telRes?.telemetry) setTelemetry(telRes.telemetry);
       if (winRes?.output) {
@@ -119,6 +121,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
       if (dirRes?.items) setFolderItems(dirRes.items);
       if (clipRes?.output) setClipboardText(clipRes.output);
       if (appsRes?.apps) setInstalledApps(appsRes.apps);
+      if (procRes?.processes) setTopProcesses(procRes.processes);
     } finally {
       setLoading(false);
     }
@@ -674,6 +677,94 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+      {/* Windows Snap + Chrome Control Deck + Top RAM Processes */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className={`lg:col-span-6 space-y-3 ${cardClass}`}>
+          <h3 className="font-display font-bold text-sm">Windows Multitasking &amp; Chrome Controls</h3>
+          <div>
+            <div className="text-[11px] font-mono text-[#9AA4B2] mb-1.5">Windows Snap, Virtual Desktops &amp; Security</div>
+            <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              {[
+                { label: 'Snap Left', type: 'press_hotkey', params: { hotkey: 'win+left' } },
+                { label: 'Snap Right', type: 'press_hotkey', params: { hotkey: 'win+right' } },
+                { label: 'Show Desktop', type: 'press_hotkey', params: { hotkey: 'win+d' } },
+                { label: 'Task View', type: 'press_hotkey', params: { hotkey: 'win+tab' } },
+                { label: 'New Desktop', type: 'press_hotkey', params: { hotkey: 'win+ctrl+d' } },
+                { label: 'Snipping Tool', type: 'launch_app', params: { app: 'snipping tool' } },
+                { label: 'Lock PC', type: 'lock_screen', params: {} }
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  type="button"
+                  onClick={async () => {
+                    const r = await runStep(btn.type, btn.params);
+                    if (r.ok) notifyToast(r.output || btn.label);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg border ${
+                    isLight
+                      ? 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7]'
+                      : 'bg-[#0B0D12] border-[#222838] hover:border-[#1CC8FF]'
+                  }`}
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-[#222838]/50">
+            <div className="text-[11px] font-mono text-[#9AA4B2] mb-1.5">Chrome &amp; Browser Actions</div>
+            <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              {[
+                { label: 'Incognito Chrome', type: 'chrome_incognito', params: {} },
+                { label: 'New Tab', type: 'press_hotkey', params: { hotkey: 'ctrl+t' } },
+                { label: 'Reopen Tab', type: 'press_hotkey', params: { hotkey: 'ctrl+shift+t' } },
+                { label: 'History', type: 'press_hotkey', params: { hotkey: 'ctrl+h' } },
+                { label: 'Downloads', type: 'press_hotkey', params: { hotkey: 'ctrl+j' } },
+                { label: 'Reload', type: 'press_hotkey', params: { hotkey: 'f5' } },
+                { label: 'Back', type: 'press_hotkey', params: { hotkey: 'alt+left' } },
+                { label: 'DevTools', type: 'press_hotkey', params: { hotkey: 'f12' } }
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  type="button"
+                  onClick={async () => {
+                    const r = await runStep(btn.type, btn.params);
+                    if (r.ok) notifyToast(r.output || btn.label);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg border ${
+                    isLight
+                      ? 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7]'
+                      : 'bg-[#0B0D12] border-[#222838] hover:border-[#1CC8FF]'
+                  }`}
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className={`lg:col-span-6 space-y-2 ${cardClass}`}>
+          <div className="flex items-center justify-between">
+            <h3 className="font-display font-bold text-sm">Top Laptop RAM Processes</h3>
+            <span className="text-[11px] font-mono text-[#9AA4B2]">Live Memory Usage</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1">
+            {topProcesses.map((p) => (
+              <div
+                key={`${p.name}-${p.pid}`}
+                className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-mono flex items-center justify-between ${
+                  isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B0D12] border-[#222838]'
+                }`}
+              >
+                <span className="truncate font-semibold">{p.name}</span>
+                <span className="text-[#1CC8FF] shrink-0 ml-2">{p.ramMb} MB</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

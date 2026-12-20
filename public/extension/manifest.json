@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Vayun Skydive — Free AI Browser & Laptop Agent",
-  "version": "2.0.0",
-  "description": "Free zero-subscription Skydive AI Side Panel for Chrome & Edge. Control browser tabs, read/click webpages, use Gemini/ChatGPT/Local Ollama, and control your Windows/macOS laptop.",
+  "name": "Vayun Skydive — Full Windows & Chrome AI Controller",
+  "version": "2.1.0",
+  "description": "Total command over Chrome tabs, bookmarks, zoom & webpages + full Windows/macOS laptop control. Free forever with Gemini, ChatGPT & Local AI.",
   "icons": {
     "16": "icon16.png",
     "48": "icon48.png",
@@ -15,7 +15,7 @@
       "48": "icon48.png",
       "128": "icon128.png"
     },
-    "default_title": "Vayun Skydive Side Panel (Alt+Shift+S)"
+    "default_title": "Vayun Skydive Control Center (Alt+Shift+S)"
   },
   "side_panel": {
     "default_path": "sidepanel.html"
@@ -32,6 +32,7 @@
     "sidePanel",
     "activeTab",
     "tabs",
+    "bookmarks",
     "scripting",
     "storage",
     "contextMenus"

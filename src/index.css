@@ -42,15 +42,35 @@
   scrollbar-width: none;
 }
 
-/* Subtle 3% modular puzzle / bento grid motif */
+/* Winter Pine & Snowstorm Christmas Atmosphere */
 .bg-puzzle-dark {
-  background-color: #0B0D12;
-  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h32v10a6 6 0 1 1 0 12v10H22a6 6 0 1 0-12 0H0V0zm32 32h32v32H42a6 6 0 1 1-12 0H32V42a6 6 0 1 0 0-10z' fill='none' stroke='%231CC8FF' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");
+  background-color: #07100D;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(229, 26, 36, 0.14) 0%, transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(251, 191, 36, 0.08) 0%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M36 8v56M12 22l48 28M60 22L12 50' stroke='%23E2F1EC' stroke-opacity='0.045' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 .bg-puzzle-light {
-  background-color: #F4F7FA;
-  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h32v10a6 6 0 1 1 0 12v10H22a6 6 0 1 0-12 0H0V0zm32 32h32v32H42a6 6 0 1 1-12 0H32V42a6 6 0 1 0 0-10z' fill='none' stroke='%230284C7' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+  background-color: #F3F8F6;
+  background-image:
+    radial-gradient(circle at 14% 10%, rgba(229, 26, 36, 0.08) 0%, transparent 35%),
+    radial-gradient(circle at 86% 12%, rgba(16, 185, 129, 0.10) 0%, transparent 38%),
+    url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M36 8v56M12 22l48 28M60 22L12 50' stroke='%230F766E' stroke-opacity='0.055' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.42; transform: scale(0.86); }
+}
+
+.xmas-twinkle-even {
+  animation: xmasTwinkle 1.8s ease-in-out infinite;
+}
+
+.xmas-twinkle-odd {
+  animation: xmasTwinkle 1.8s ease-in-out 0.9s infinite;
 }
 
 /* Blinking underscore animation for vayun.xyz_ */

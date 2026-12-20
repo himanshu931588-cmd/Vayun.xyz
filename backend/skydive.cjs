@@ -979,15 +979,16 @@ function deterministicPlan(command) {
       continue;
     }
 
-    // 3. Screen Capture (skip standalone "save to desktop" if screen capture already added)
+    // 3. Screen Capture (skip standalone "save to desktop" or "lock screen")
     if (
-      lower.includes('screen') ||
-      lower.includes('screenshot') ||
-      lower.includes('capture') ||
-      lower.includes('see my') ||
-      lower.includes('look at') ||
-      lower.includes('dekho') ||
-      lower.includes('photo lo')
+      !lower.includes('lock screen') &&
+      (lower.includes('screen') ||
+        lower.includes('screenshot') ||
+        lower.includes('capture') ||
+        lower.includes('see my') ||
+        lower.includes('look at') ||
+        lower.includes('dekho') ||
+        lower.includes('photo lo'))
     ) {
       steps.push({
         id: nextId('step-screen'),
@@ -1020,6 +1021,84 @@ function deterministicPlan(command) {
         params: {},
         overlay: { label: 'SYSTEM TELEMETRY READOUT', x: 74, y: 24, w: 38, h: 28 }
       });
+      continue;
+    }
+
+    // 4b. Top RAM/CPU Processes
+    if (lower.includes('top process') || lower.includes('ram hog') || lower.includes('heavy apps') || lower.includes('memory usage')) {
+      steps.push({
+        id: nextId('step-procs'),
+        type: 'top_processes',
+        title: 'Inspect top RAM-consuming processes',
+        params: {},
+        overlay: { label: 'PROCESS // TOP RAM', x: 50, y: 45, w: 60, h: 48 }
+      });
+      continue;
+    }
+
+    // 4c. Lock Screen
+    if (lower.includes('lock screen') || lower.includes('lock pc') || lower.includes('lock laptop') || lower.includes('lock computer')) {
+      steps.push({
+        id: nextId('step-lock'),
+        type: 'lock_screen',
+        title: 'Lock Windows Workstation',
+        params: {},
+        overlay: { label: 'SECURITY // LOCK SCREEN', x: 50, y: 50, w: 46, h: 24 }
+      });
+      continue;
+    }
+
+    // 4d. Window Snapping, Task View, Virtual Desktops & Chrome Hotkeys
+    if (lower.includes('snap left') || lower.includes('tile left') || lower.includes('left half')) {
+      steps.push({ id: nextId('step-snapl'), type: 'press_hotkey', title: 'Snap active window left', params: { hotkey: 'win+left' }, overlay: { label: 'SNAP // LEFT HALF', x: 25, y: 50, w: 46, h: 86 } });
+      continue;
+    }
+    if (lower.includes('snap right') || lower.includes('tile right') || lower.includes('right half')) {
+      steps.push({ id: nextId('step-snapr'), type: 'press_hotkey', title: 'Snap active window right', params: { hotkey: 'win+right' }, overlay: { label: 'SNAP // RIGHT HALF', x: 75, y: 50, w: 46, h: 86 } });
+      continue;
+    }
+    if (lower.includes('task view')) {
+      steps.push({ id: nextId('step-tv'), type: 'press_hotkey', title: 'Open Windows Task View', params: { hotkey: 'win+tab' }, overlay: { label: 'WINDOWS // TASK VIEW', x: 50, y: 50, w: 72, h: 64 } });
+      continue;
+    }
+    if (lower.includes('incognito')) {
+      steps.push({ id: nextId('step-incog'), type: 'chrome_incognito', title: 'Open Chrome Incognito window', params: {}, overlay: { label: 'CHROME // INCOGNITO', x: 50, y: 45, w: 56, h: 42 } });
+      continue;
+    }
+    if (lower === 'new tab' || lower.includes('open new tab') || lower.includes('naya tab')) {
+      steps.push({ id: nextId('step-newtab'), type: 'press_hotkey', title: 'Open new browser tab (Ctrl+T)', params: { hotkey: 'ctrl+t' }, overlay: { label: 'CHROME // NEW TAB', x: 35, y: 12, w: 32, h: 12 } });
+      continue;
+    }
+    if (lower.includes('reopen closed tab') || lower.includes('reopen tab')) {
+      steps.push({ id: nextId('step-reopen'), type: 'press_hotkey', title: 'Reopen last closed tab (Ctrl+Shift+T)', params: { hotkey: 'ctrl+shift+t' }, overlay: { label: 'CHROME // REOPEN TAB', x: 40, y: 12, w: 36, h: 12 } });
+      continue;
+    }
+    if (lower.includes('chrome history') || lower === 'history') {
+      steps.push({ id: nextId('step-hist'), type: 'press_hotkey', title: 'Open Chrome History (Ctrl+H)', params: { hotkey: 'ctrl+h' }, overlay: { label: 'CHROME // HISTORY', x: 50, y: 20, w: 50, h: 18 } });
+      continue;
+    }
+    if (lower.includes('chrome downloads')) {
+      steps.push({ id: nextId('step-cdl'), type: 'press_hotkey', title: 'Open Chrome Downloads (Ctrl+J)', params: { hotkey: 'ctrl+j' }, overlay: { label: 'CHROME // DOWNLOADS', x: 50, y: 20, w: 50, h: 18 } });
+      continue;
+    }
+    if (lower === 'reload' || lower.includes('reload page') || lower.includes('refresh page')) {
+      steps.push({ id: nextId('step-rel'), type: 'press_hotkey', title: 'Reload active tab (F5)', params: { hotkey: 'f5' }, overlay: { label: 'CHROME // RELOAD', x: 50, y: 20, w: 40, h: 16 } });
+      continue;
+    }
+    if (lower === 'go back' || lower === 'back') {
+      steps.push({ id: nextId('step-back'), type: 'press_hotkey', title: 'Browser Back (Alt+Left)', params: { hotkey: 'alt+left' }, overlay: { label: 'CHROME // BACK', x: 18, y: 14, w: 22, h: 12 } });
+      continue;
+    }
+    if (lower === 'go forward' || lower === 'forward') {
+      steps.push({ id: nextId('step-fwd'), type: 'press_hotkey', title: 'Browser Forward (Alt+Right)', params: { hotkey: 'alt+right' }, overlay: { label: 'CHROME // FORWARD', x: 24, y: 14, w: 22, h: 12 } });
+      continue;
+    }
+    if (lower.includes('zoom in')) {
+      steps.push({ id: nextId('step-zin'), type: 'press_hotkey', title: 'Zoom In (Ctrl++)', params: { hotkey: 'ctrl+plus' }, overlay: { label: 'ZOOM // IN', x: 50, y: 50, w: 32, h: 16 } });
+      continue;
+    }
+    if (lower.includes('zoom out')) {
+      steps.push({ id: nextId('step-zout'), type: 'press_hotkey', title: 'Zoom Out (Ctrl+-)', params: { hotkey: 'ctrl+minus' }, overlay: { label: 'ZOOM // OUT', x: 50, y: 50, w: 32, h: 16 } });
       continue;
     }
 
@@ -1436,6 +1515,9 @@ const VALID_STEP_TYPES = new Set([
   'set_volume',
   'set_brightness',
   'get_telemetry',
+  'top_processes',
+  'lock_screen',
+  'chrome_incognito',
   'list_folder',
   'set_clipboard',
   'get_clipboard',
@@ -1852,6 +1934,46 @@ async function executeSkydiveStep(step) {
     };
   }
 
+  if (type === 'top_processes') {
+    if (isWin) {
+      const cmd = `Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 12 @{N='name';E={$_.ProcessName}}, @{N='pid';E={$_.Id}}, @{N='ramMb';E={[math]::Round($_.WorkingSet64/1MB,1)}}, @{N='hasWindow';E={[bool]$_.MainWindowTitle}} | ConvertTo-Json -Compress`;
+      const res = await execFileAsync('powershell', ['-NoProfile', '-Command', cmd], 6000);
+      const list = JSON.parse(res.stdout || '[]');
+      const arr = Array.isArray(list) ? list : [list];
+      return {
+        ok: true,
+        durationMs: Date.now() - started,
+        processes: arr,
+        output: arr.map((p) => `${p.name} (${p.ramMb} MB)`).join('\n')
+      };
+    }
+    return { ok: true, durationMs: Date.now() - started, processes: [], output: 'Top processes supported on Windows' };
+  }
+
+  if (type === 'lock_screen') {
+    if (isWin) {
+      await execFileAsync('rundll32.exe', ['user32.dll,LockWorkStation'], 4000);
+      return { ok: true, durationMs: Date.now() - started, output: 'Locked Windows workstation' };
+    }
+    if (isMac) {
+      await execFileAsync('pmset', ['displaysleepnow'], 4000);
+      return { ok: true, durationMs: Date.now() - started, output: 'Slept macOS display' };
+    }
+    throw new Error('Lock screen unsupported on this OS');
+  }
+
+  if (type === 'chrome_incognito') {
+    if (isWin) {
+      await execFileAsync('powershell', ['-NoProfile', '-Command', `Start-Process chrome '--incognito'`], 6000);
+      return { ok: true, durationMs: Date.now() - started, output: 'Launched Chrome Incognito window' };
+    }
+    if (isMac) {
+      await execFileAsync('open', ['-na', 'Google Chrome', '--args', '--incognito'], 6000);
+      return { ok: true, durationMs: Date.now() - started, output: 'Launched Chrome Incognito window' };
+    }
+    throw new Error('Unsupported OS for Chrome Incognito');
+  }
+
   if (type === 'list_windows') {
     if (isWin) {
       const cmd = `Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object -First 16 @{N='pid';E={$_.Id}}, @{N='app';E={$_.ProcessName}}, @{N='title';E={$_.MainWindowTitle}} | ConvertTo-Json -Compress`;
@@ -2046,6 +2168,18 @@ async function executeSkydiveStep(step) {
         'ctrl+w': '^w',
         'ctrl+l': '^l',
         'ctrl+n': '^n',
+        'ctrl+h': '^h',
+        'ctrl+j': '^j',
+        'ctrl+d': '^d',
+        'ctrl+f': '^f',
+        'ctrl+shift+t': '^+t',
+        'ctrl+plus': '^{+}',
+        'ctrl+minus': '^-',
+        'ctrl+0': '^0',
+        'f5': '{F5}',
+        'f12': '{F12}',
+        'alt+left': '%{LEFT}',
+        'alt+right': '%{RIGHT}',
         'alt+tab': '%{TAB}',
         'alt+f4': '%{F4}',
         'enter': '{ENTER}',
@@ -2054,6 +2188,14 @@ async function executeSkydiveStep(step) {
         'space': ' ',
         'win+d': 'win_d',
         'win+e': 'win_e',
+        'win+left': 'win_vk:37',
+        'win+up': 'win_vk:38',
+        'win+right': 'win_vk:39',
+        'win+down': 'win_vk:40',
+        'win+tab': 'win_vk:9',
+        'win+ctrl+d': 'win_ctrl_vk:68',
+        'win+ctrl+left': 'win_ctrl_vk:37',
+        'win+ctrl+right': 'win_ctrl_vk:39',
         'volume_up': 'vol_up',
         'volume_down': 'vol_down',
         'volume_mute': 'vol_mute',
@@ -2068,6 +2210,18 @@ async function executeSkydiveStep(step) {
         await execFileAsync('powershell', ['-NoProfile', '-Command', '(New-Object -ComObject Shell.Application).MinimizeAll()'], 5000);
       } else if (mapped === 'win_e') {
         await execFileAsync('powershell', ['-NoProfile', '-Command', 'Start-Process explorer.exe'], 5000);
+      } else if (mapped.startsWith('win_vk:') || mapped.startsWith('win_ctrl_vk:')) {
+        const useCtrl = mapped.startsWith('win_ctrl_vk:');
+        const vk = parseInt(mapped.split(':')[1], 10);
+        const ps = [
+          'Add-Type -MemberDefinition "[DllImport(\\"user32.dll\\")] public static extern void keybd_event(byte bVk, byte bScan, int dwFlags, int dwExtraInfo);" -Name WinKey -Namespace Vayun;',
+          '[Vayun.WinKey]::keybd_event(0x5B, 0, 0, 0);',
+          useCtrl ? '[Vayun.WinKey]::keybd_event(0x11, 0, 0, 0);' : '',
+          `[Vayun.WinKey]::keybd_event(${vk}, 0, 0, 0); [Vayun.WinKey]::keybd_event(${vk}, 0, 2, 0);`,
+          useCtrl ? '[Vayun.WinKey]::keybd_event(0x11, 0, 2, 0);' : '',
+          '[Vayun.WinKey]::keybd_event(0x5B, 0, 2, 0);'
+        ].filter(Boolean).join(' ');
+        await execFileAsync('powershell', ['-NoProfile', '-Command', ps], 5000);
       } else if (['vol_up', 'vol_down', 'vol_mute', 'media_pp', 'media_next', 'media_prev'].includes(mapped)) {
         const vkMap = { vol_up: 175, vol_down: 174, vol_mute: 173, media_pp: 179, media_next: 176, media_prev: 177 };
         const vk = vkMap[mapped];
