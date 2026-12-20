@@ -167,6 +167,7 @@
             <option value="vayun-skydive-core">Instant Core (0 MB)</option>
           </select>
           <button id="btn-mic" class="btn-mic mono" title="Speak English or Hinglish">🎙️</button>
+          <button id="btn-lang" class="mini-btn mono" title="Switch Voice Language (English / Hindi)">EN</button>
           <button id="btn-loop" class="mono" title="Hands-Free Voice Loop">Loop</button>
         </div>
 
@@ -188,7 +189,10 @@
       <div class="card">
         <div class="card-title mono">
           <span id="plan-summary">Action Timeline</span>
-          <button id="btn-open-web" class="mini-btn mono">Full Cockpit ↗</button>
+          <div class="row">
+            <button id="btn-clear-timeline" class="mini-btn mono">Clear</button>
+            <button id="btn-open-web" class="mini-btn mono">Full Cockpit ↗</button>
+          </div>
         </div>
         <div class="timeline mono" id="timeline">
           <div class="step" style="color:var(--muted);">Ready. Full control over Chrome tabs/pages AND Windows OS apps/windows.</div>
@@ -253,6 +257,7 @@
           <div class="row">
             <button id="btn-cap-tab" class="btn-primary mini-btn">Capture</button>
             <button id="btn-read-dom" class="mini-btn">Read DOM</button>
+            <button id="btn-copy-url" class="mini-btn">Copy URL</button>
           </div>
         </div>
         <div class="screen-box" id="tab-preview">
