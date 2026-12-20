@@ -342,7 +342,7 @@ function getKillSwitchStatus() {
 // ============================================================================
 async function getSystemCursorPosition() {
   if (process.platform === 'win32') {
-    const ps = 'Add-Type -AssemblyName System.Windows.Forms; $p = [System.Windows.Forms.Cursor]::Position; Write-Output "$($p.X),$($p.Y)"';
+    const ps = 'Add-Type -MemberDefinition "[DllImport(\\"user32.dll\\")] public static extern bool SetProcessDPIAware();" -Name WinCurDpi -Namespace Vayun; [Vayun.WinCurDpi]::SetProcessDPIAware() | Out-Null; Add-Type -AssemblyName System.Windows.Forms; $p = [System.Windows.Forms.Cursor]::Position; Write-Output "$($p.X),$($p.Y)"';
     const res = await execFileAsync('powershell', ['-NoProfile', '-Command', ps], 3000);
     const [x, y] = res.stdout.split(',').map(Number);
     return { x: x || 0, y: y || 0 };
