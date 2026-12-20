@@ -948,6 +948,7 @@ function deterministicPlan(command) {
   const saveScreenRequested =
     fullLower.includes('save') && (fullLower.includes('screen') || fullLower.includes('screenshot'));
   let inOpenChain = false;
+  let lastAppTarget = '';
 
   for (const clause of clauses) {
     const lower = clause.toLowerCase().trim();
@@ -1142,6 +1143,17 @@ function deterministicPlan(command) {
       };
       const act = actionMap[verb] || 'focus';
       if (target === 'active' || target === 'current' || target === 'this') target = '';
+      if ((target === 'it' || target === 'that' || target === 'same') && lastAppTarget) {
+        target = lastAppTarget;
+      }
+      if (steps.some((s) => s.type === 'launch_app')) {
+        steps.push({
+          id: nextId('step-waitwin'),
+          type: 'wait',
+          title: 'Wait for window startup (700ms)',
+          params: { ms: 700 }
+        });
+      }
       steps.push({
         id: nextId('step-winact'),
         type: 'window_action',
@@ -1428,6 +1440,7 @@ function deterministicPlan(command) {
       }
 
       // Dynamic Computer App Launch (Aliases + Get-StartApps / macOS /Applications)
+      lastAppTarget = targetRaw;
       steps.push({
         id: nextId('step-launch'),
         type: 'launch_app',
