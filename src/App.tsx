@@ -141,9 +141,15 @@ export function App() {
     notifyToast('Kill-Switch cleared — Skydive armed');
   };
 
-  // Layer 5: Global Double-Tap Esc Kill-Switch Listener
+  // Layer 5: Global Double-Tap Esc Kill-Switch & Ctrl+K Focus Command Bar
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setActiveTab('command');
+        setTimeout(() => window.dispatchEvent(new CustomEvent('skydive-focus-command')), 40);
+        return;
+      }
       if (e.key === 'Escape') {
         const now = Date.now();
         if (now - lastEscRef.current < 480) {
