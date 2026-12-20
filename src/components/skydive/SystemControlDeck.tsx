@@ -47,6 +47,7 @@ interface FolderItem {
   name: string;
   isDir: boolean;
   sizeBytes: number;
+  path?: string;
 }
 
 interface InstalledAppItem {
@@ -613,11 +614,20 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
               </div>
               <div className="max-h-36 overflow-y-auto space-y-1 pr-1">
                 {folderItems.slice(0, 20).map((item) => (
-                  <div
+                  <button
                     key={item.name}
-                    className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-mono flex items-center justify-between ${
-                      isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B0D12] border-[#222838]'
+                    type="button"
+                    onClick={async () => {
+                      if (!item.path) return;
+                      const res = await runStep('open_file', { path: item.path });
+                      if (res.ok) notifyToast(`Opened ${item.name}`);
+                    }}
+                    className={`w-full text-left px-2.5 py-1.5 rounded-lg border text-[11px] font-mono flex items-center justify-between transition-colors ${
+                      isLight
+                        ? 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#0284C7]'
+                        : 'bg-[#0B0D12] border-[#222838] hover:border-[#1CC8FF]'
                     }`}
+                    title={`Open ${item.name}`}
                   >
                     <span className="truncate">{item.isDir ? `📁 ${item.name}` : `📄 ${item.name}`}</span>
                     {!item.isDir && (
@@ -625,7 +635,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                         {(item.sizeBytes / 1024).toFixed(0)} KB
                       </span>
                     )}
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
