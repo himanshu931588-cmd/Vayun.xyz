@@ -131,8 +131,11 @@ if (!window.__vayunSkydiveContentLoaded) {
       })
       .filter((item) => item.label);
 
-    const textSnippet = (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 2600);
-    return { elements, textSnippet };
+    const rawText = (document.body?.innerText || '').replace(/\s+/g, ' ').trim();
+    const textSnippet = rawText.slice(0, 2600);
+    const wordCount = rawText ? rawText.split(' ').length : 0;
+    const headingCount = document.querySelectorAll('h1, h2, h3').length;
+    return { elements, textSnippet, wordCount, headingCount };
   }
 
   window.addEventListener('keydown', (e) => {
