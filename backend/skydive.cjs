@@ -1190,6 +1190,15 @@ function deterministicPlan(command) {
         overlay: { label: `AUDIO // ${level}%`, x: 82, y: 82, w: 28, h: 14 }
       });
       continue;
+    } else if (lower.includes('toggle mute')) {
+      steps.push({
+        id: nextId('step-togglemute'),
+        type: 'press_hotkey',
+        title: 'Toggle system audio mute',
+        params: { hotkey: 'volume_mute' },
+        overlay: { label: 'AUDIO // TOGGLE MUTE', x: 82, y: 82, w: 28, h: 14 }
+      });
+      continue;
     } else if (lower.includes('unmute') || lower.includes('awaaz chalu')) {
       steps.push({
         id: nextId('step-unmute'),
@@ -1612,7 +1621,7 @@ async function planSkydiveActions(command, modelId = 'auto-smart', imageBase64 =
       `You are Vayun Skydive, an efficient Windows/macOS laptop AI agent (${process.platform === 'darwin' ? 'macOS' : 'Windows'}).`,
       'Convert the user voice/text command (English or Hinglish) into a sequence of SMALL, ATOMIC, EFFICIENT steps.',
       'Return ONLY valid JSON: {"summary":"short plan summary","steps":[{"type":"...","title":"short step","params":{}}]}.',
-      'Allowed step types: capture_screen, read_ui_tree, list_windows, window_action, focus_window, list_installed_apps, launch_app, open_url, open_path, create_folder, wait, type_text, press_hotkey, set_volume, set_brightness, get_telemetry, list_folder, set_clipboard, get_clipboard, write_desktop_note.',
+      'Allowed step types: capture_screen, read_ui_tree, list_windows, window_action, focus_window, list_installed_apps, launch_app, open_url, open_path, create_folder, wait, type_text, press_hotkey, scroll_wheel, set_volume, set_brightness, get_telemetry, top_processes, lock_screen, chrome_incognito, list_folder, set_clipboard, get_clipboard, write_desktop_note.',
       'Rules: (1) If launching an app and then typing/pressing hotkeys, insert {"type":"wait","title":"Wait for window","params":{"ms":800}} between launch_app and type_text. (2) For web searches use open_url with https://www.google.com/search?q=... or YouTube search. (3) For window_action use {"action":"focus|minimize|maximize|restore|close","target":"app name"}. (4) For set_volume/set_brightness use {"level":0-100}. (5) Never output destructive delete/format commands.',
       appSample ? `Installed apps on this laptop include: ${appSample}.` : ''
     ].filter(Boolean).join(' ');
