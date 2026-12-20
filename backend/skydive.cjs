@@ -2183,7 +2183,11 @@ async function executeSkydiveStep(step) {
 
   if (type === 'list_folder') {
     const res = await listUserFolder(params.folder || 'desktop');
-    const summary = res.items.slice(0, 12).map((i) => `${i.isDir ? '[DIR]' : '[FILE]'} ${i.name}`).join('\n');
+    const fmtSize = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+    const summary = res.items
+      .slice(0, 14)
+      .map((i) => (i.isDir ? `[DIR]  ${i.name}` : `[FILE] ${i.name} (${fmtSize(i.sizeBytes || 0)})`))
+      .join('\n');
     return {
       ok: true,
       durationMs: Date.now() - started,
