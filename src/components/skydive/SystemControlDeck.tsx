@@ -86,7 +86,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
   const [noteFilename, setNoteFilename] = useState('skydive_notes.md');
   const [noteContent, setNoteContent] = useState('');
   const [installedApps, setInstalledApps] = useState<InstalledAppItem[]>([]);
-  const [topProcesses, setTopProcesses] = useState<{ name: string; pid: number; ramMb: number }[]>([]);
+  const [topProcesses, setTopProcesses] = useState<{ name: string; pid: number; ramMb: number; hasWindow?: boolean }[]>([]);
   const [appQuery, setAppQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const volTimerRef = useRef<number | null>(null);
@@ -171,10 +171,14 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
   };
 
   const handleSaveDesktopNote = async () => {
-    if (!noteContent.trim()) return;
+    if (!noteContent.trim()) {
+      notifyToast('Write some note text before saving', 'neutral');
+      return;
+    }
     const res = await runStep('write_desktop_note', { filename: noteFilename, content: noteContent });
     if (res.ok) {
       notifyToast(res.output || 'Saved to Desktop');
+      setNoteContent('');
       refreshAll();
     }
   };
@@ -777,12 +781,30 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
             {topProcesses.map((p) => (
               <div
                 key={`${p.name}-${p.pid}`}
-                className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-mono flex items-center justify-between ${
+                className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-mono flex items-center justify-between gap-2 ${
                   isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B0D12] border-[#222838]'
                 }`}
               >
                 <span className="truncate font-semibold">{p.name}</span>
-                <span className="text-[#1CC8FF] shrink-0 ml-2">{p.ramMb} MB</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className={isLight ? 'text-[#0284C7] font-semibold' : 'text-[#1CC8FF]'}>{p.ramMb} MB</span>
+                  {p.hasWindow && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const r = await runStep('window_action', { action: 'close', target: p.name });
+                        if (r.ok) {
+                          notifyToast(`Closed ${p.name}`);
+                          refreshAll();
+                        }
+                      }}
+                      className="text-[#E51A24] hover:underline text-[10px]"
+                      title={`Gracefully close ${p.name} window`}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
