@@ -417,6 +417,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
   };
 
   const handleRunCommand = async (overrideText?: string) => {
+    if (isRunning) return;
     const inputCmd = (overrideText ?? command).trim();
     if (!inputCmd) return;
     if (overrideText !== undefined) setCommand(overrideText);
