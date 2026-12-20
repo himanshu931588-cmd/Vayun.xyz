@@ -886,7 +886,9 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               <button
                 type="button"
                 onClick={startParallelAudioWaveform}
-                className="text-[11px] font-mono flex items-center gap-1.5 text-[#1CC8FF] hover:underline shrink-0"
+                className={`text-[11px] font-mono flex items-center gap-1.5 hover:underline shrink-0 ${
+                  isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'
+                }`}
               >
                 <span className={`w-2 h-2 rounded-full ${audioStreamActive ? 'bg-emerald-500 animate-pulse' : 'bg-slate-500'}`} />
                 <span>{audioStreamActive ? 'Live Audio Stream ON' : 'Enable Parallel Audio Monitor'}</span>
@@ -1029,7 +1031,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             }`}
           >
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="flex items-center gap-1.5 font-semibold text-[#1CC8FF]">
+              <span className={`flex items-center gap-1.5 font-semibold ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}>
                 <Eye className="w-3.5 h-3.5" />
                 <span>
                   Planner:{' '}
@@ -1044,7 +1046,11 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               </span>
               <div className="flex items-center gap-2">
                 {!apiKeys.geminiKey && !apiKeys.openaiKey && (
-                  <button type="button" onClick={onOpenKeyModal} className="text-emerald-400 hover:underline">
+                  <button
+                    type="button"
+                    onClick={onOpenKeyModal}
+                    className={`hover:underline ${isLight ? 'text-emerald-700 font-semibold' : 'text-emerald-400'}`}
+                  >
                     + Gemini / ChatGPT Key
                   </button>
                 )}
@@ -1352,7 +1358,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowUiBoxes((b) => !b)}
-                className="text-amber-400 hover:underline"
+                className={`hover:underline ${isLight ? 'text-amber-700 font-semibold' : 'text-amber-400'}`}
               >
                 {showUiBoxes ? `Hide UI Tree (${uiWindowName})` : `Show UI Tree (${uiElements.length})`}
               </button>
