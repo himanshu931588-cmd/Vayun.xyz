@@ -901,20 +901,35 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               <span className={isLight ? 'text-[#334155] font-semibold' : 'text-[#F4F7FA] font-semibold'}>
                 {planSummary || 'Action Timeline & Safety Classifier'}
               </span>
-              {steps.length > 0 && !autoPilot && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    for (let i = 0; i < steps.length; i++) {
-                      if (abortRef.current) break;
-                      await executeSingleStep(i, steps);
-                    }
-                  }}
-                  className="text-xs font-mono text-[#1CC8FF] hover:underline"
-                >
-                  Execute All ({steps.length})
-                </button>
-              )}
+              <div className="flex items-center gap-2">
+                {steps.length > 0 && !autoPilot && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      for (let i = 0; i < steps.length; i++) {
+                        if (abortRef.current) break;
+                        await executeSingleStep(i, steps);
+                      }
+                    }}
+                    className={`text-xs font-mono hover:underline ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}
+                  >
+                    Execute All ({steps.length})
+                  </button>
+                )}
+                {steps.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSteps([]);
+                      setPlanSummary('');
+                      setActiveOverlay(null);
+                    }}
+                    className="text-[11px] font-mono text-[#9AA4B2] hover:text-[#E51A24]"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
             </div>
 
             {steps.length > 0 ? (
