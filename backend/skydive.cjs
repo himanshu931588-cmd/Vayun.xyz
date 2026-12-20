@@ -1546,6 +1546,7 @@ const VALID_STEP_TYPES = new Set([
   'launch_app',
   'open_url',
   'open_path',
+  'open_file',
   'create_folder',
   'wait',
   'type_text',
@@ -2153,6 +2154,21 @@ async function executeSkydiveStep(step) {
       await execFileAsync('open', [url], 6000);
     }
     return { ok: true, durationMs: Date.now() - started, output: `Opened ${url} in desktop browser` };
+  }
+
+  if (type === 'open_file') {
+    const rawPath = String(params.path || '').trim();
+    const resolved = path.resolve(rawPath);
+    const home = path.resolve(os.homedir());
+    if (!resolved.startsWith(home) || !fs.existsSync(resolved)) {
+      throw new Error('File must exist inside your user home directory');
+    }
+    if (isWin) {
+      await execFileAsync('powershell', ['-NoProfile', '-Command', `Start-Process '${resolved.replace(/'/g, "''")}'`], 5000);
+    } else if (isMac) {
+      await execFileAsync('open', [resolved], 5000);
+    }
+    return { ok: true, durationMs: Date.now() - started, output: `Opened: ${resolved}` };
   }
 
   if (type === 'open_path') {
