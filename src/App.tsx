@@ -153,7 +153,13 @@ export function App() {
           {/* Left: Brand + Holiday OS Badge */}
           <div className="flex items-center gap-3">
             <BrandLockup theme={theme} onClick={() => setActiveTab('command')} />
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-semibold border-amber-400/40 bg-gradient-to-r from-[#E51A24]/15 via-emerald-500/15 to-amber-400/15 text-amber-300">
+            <div
+              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-semibold ${
+                isLight
+                  ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                  : 'border-amber-400/40 bg-gradient-to-r from-[#E51A24]/15 via-emerald-500/15 to-amber-400/15 text-amber-300'
+              }`}
+            >
               <span>🎄</span>
               <span>MERRY CHRISTMAS • {discovery?.osLabel?.toUpperCase() || 'LOCALHOST'} • ₹0</span>
             </div>
