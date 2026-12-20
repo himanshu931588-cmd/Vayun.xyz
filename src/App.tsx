@@ -167,7 +167,7 @@ export function App() {
   const navTabs: { id: SkydiveTab; label: string; icon: React.ComponentType<any> }[] = [
     { id: 'command', label: 'Skydive Cockpit', icon: Zap },
     { id: 'controls', label: 'OS Control Deck', icon: SlidersHorizontal },
-    { id: 'models', label: 'Free Models (13) & Stack', icon: Cpu },
+    { id: 'models', label: 'Models & 5-Layer Stack', icon: Cpu },
     { id: 'bharat', label: 'Bharat Free Hub (₹0)', icon: HeartHandshake }
   ];
 
