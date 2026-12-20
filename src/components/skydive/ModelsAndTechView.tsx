@@ -190,13 +190,13 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
           return (
             <div key={l.num} className={cardClass}>
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="px-1.5 py-0.5 rounded bg-[#1CC8FF]/15 text-[#1CC8FF] font-bold">
+                <span className={`px-1.5 py-0.5 rounded font-bold ${isLight ? 'bg-sky-100 text-[#0284C7]' : 'bg-[#1CC8FF]/15 text-[#1CC8FF]'}`}>
                   LAYER {l.num}
                 </span>
-                <Icon className="w-4 h-4 text-[#1CC8FF]" />
+                <Icon className={`w-4 h-4 ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`} />
               </div>
               <div className="mt-2 font-display font-bold text-sm">{l.title}</div>
-              <div className="text-[11px] font-mono text-emerald-400 mt-0.5">{l.tech}</div>
+              <div className={`text-[11px] font-mono mt-0.5 ${isLight ? 'text-emerald-700 font-semibold' : 'text-emerald-400'}`}>{l.tech}</div>
               <p className="text-[11px] text-[#9AA4B2] mt-1 leading-relaxed">{l.desc}</p>
             </div>
           );
@@ -214,7 +214,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
             <button
               type="button"
               onClick={onRefreshDiscovery}
-              className="text-xs font-mono text-[#1CC8FF] flex items-center gap-1 hover:underline"
+              className={`text-xs font-mono flex items-center gap-1 hover:underline ${isLight ? 'text-[#0284C7]' : 'text-[#1CC8FF]'}`}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isProbing ? 'animate-spin' : ''}`} />
               <span>Probe Ports</span>
