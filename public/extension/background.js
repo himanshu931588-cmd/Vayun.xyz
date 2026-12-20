@@ -265,10 +265,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       } catch {
         // ignore if sidepanel closed
       }
-      try {
-        await fetch('http://127.0.0.1:4173/api/skydive/kill-switch', { method: 'GET' });
-      } catch {
-        // ignore if local server offline
+      for (const base of ['http://localhost:3000', 'http://127.0.0.1:5000']) {
+        try {
+          const res = await fetch(`${base}/api/skydive/kill-switch`, {
+            method: 'GET',
+            signal: AbortSignal.timeout(700)
+          });
+          if (res.ok) break;
+        } catch {
+          // ignore if local server offline
+        }
       }
       sendResponse({ ok: true, killed: true });
       return;
