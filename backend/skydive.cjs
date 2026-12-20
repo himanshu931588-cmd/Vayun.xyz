@@ -726,6 +726,7 @@ async function chatWithLocalModel({ modelId, prompt, systemPrompt, imageBase64, 
     else cleanModel = 'vayun-skydive-core';
   }
 
+  let cloudError = '';
   if (cleanModel.startsWith('gemini:')) {
     const gemModel = cleanModel.replace('gemini:', '') || 'gemini-2.5-flash';
     const gemRes = await callGeminiApi({
@@ -737,6 +738,7 @@ async function chatWithLocalModel({ modelId, prompt, systemPrompt, imageBase64, 
       formatJson
     });
     if (gemRes.ok) return gemRes;
+    cloudError = gemRes.error || 'Gemini call failed';
   }
 
   if (cleanModel.startsWith('openai:')) {
@@ -750,6 +752,7 @@ async function chatWithLocalModel({ modelId, prompt, systemPrompt, imageBase64, 
       formatJson
     });
     if (oaRes.ok) return oaRes;
+    cloudError = oaRes.error || 'OpenAI call failed';
   }
 
   if (cleanModel.startsWith('lmstudio:') || cleanModel.startsWith('llamacpp:') || cleanModel.startsWith('jan:')) {
@@ -817,6 +820,9 @@ async function chatWithLocalModel({ modelId, prompt, systemPrompt, imageBase64, 
 
   const lower = (prompt || '').toLowerCase();
   let reply = `Skydive Instant Core (₹0 / 100% Local):\n`;
+  if (cloudError) {
+    reply += `[Note: ${cloudError} — fell back to local core]\n`;
+  }
   if (lower.includes('hindi') || lower.includes('hinglish') || lower.includes('india')) {
     reply += `Namaste! Skydive bina kisi subscription ke aapke Windows/macOS computer par chalta hai. Aap Hinglish ya English mein bol sakte hain — jaise "Calculator kholo", "DigiLocker kholo", "UI tree dekho", ya "Volume 50 karo".`;
   } else if (cleanImage) {
