@@ -289,7 +289,7 @@ const DESTRUCTIVE_PATTERNS = [
   /\b(rm\s+-rf|del\s+\/[sfq]|rmdir\s+\/s|remove-item\s+.*-recurse|format\s+[a-z]:|diskpart|cipher\s+\/w)\b/i,
   /\b(delete\s+(?:all\s+)?files|wipe\s+(?:disk|drive|system)|erase\s+(?:folder|drive)|shred)\b/i,
   /\b(shutdown|restart-computer|stop-computer|reboot|logoff)\b/i,
-  /\b(reg\s+delete|bcdedit|net\s+user\s+.*\/delete)\b/i
+  /\b(reg\s+delete|bcdedit|net\s+user\s+.*\/delete|taskkill\s+\/f\s+\/im\s+(?:explorer|csrss|winlogon|lsass))\b/i
 ];
 
 function classifyActionSafety(step, rawCommand = '') {
@@ -305,10 +305,10 @@ function classifyActionSafety(step, rawCommand = '') {
   }
 
   const type = step?.type || '';
-  if (type === 'click_xy' || type === 'type_text' || type === 'press_hotkey') {
+  if (type === 'click_xy' || type === 'type_text' || type === 'press_hotkey' || type === 'lock_screen' || (type === 'window_action' && step?.params?.action === 'close')) {
     return {
       verdict: 'CAUTION',
-      reason: 'Input injection into active OS focus — monitored by Mouse Priority Guard & Esc Kill-Switch.'
+      reason: 'State-changing OS input — monitored by Mouse Priority Guard & 2× Esc Kill-Switch.'
     };
   }
 
