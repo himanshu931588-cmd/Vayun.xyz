@@ -392,7 +392,18 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
         setShowUiBoxes(true);
       }
 
-      const ok = Boolean(data.success && data.ok !== false);
+      let ok = Boolean(data.success && data.ok !== false);
+      let stepOut = data.output || data.error;
+
+      // Browser-side rescue fallback if local OS launcher fails on an HTTP/HTTPS open_url step
+      if (!ok && target.type === 'open_url' && target.params?.url && /^https?:\/\//i.test(String(target.params.url))) {
+        const openedWin = window.open(String(target.params.url), '_blank', 'noopener,noreferrer');
+        if (openedWin) {
+          ok = true;
+          stepOut = `Opened ${target.params.url} via browser tab fallback`;
+        }
+      }
+
       setSteps((prev) =>
         prev.map((s, idx) =>
           idx === stepIndex
@@ -400,7 +411,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 ...s,
                 status: data.blocked ? 'blocked' : ok ? 'done' : 'error',
                 durationMs: data.durationMs,
-                output: data.output || data.error
+                output: stepOut
               }
             : s
         )

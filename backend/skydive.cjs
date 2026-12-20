@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const https = require('https');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 
 const FREE_LOCAL_MODEL_CATALOG = [
   {
@@ -212,7 +212,7 @@ const INDIA_PORTALS = [
   { keys: ['youtube'], url: 'https://www.youtube.com', label: 'YouTube' },
   { keys: ['github'], url: 'https://github.com', label: 'GitHub' },
   { keys: ['gmail', 'email'], url: 'https://mail.google.com', label: 'Gmail' },
-  { keys: ['google maps', 'maps'], url: 'https://maps.google.com', label: 'Google Maps' },
+  { keys: ['google maps', 'google map', 'gmaps', 'maps'], url: 'https://www.google.com/maps', label: 'Google Maps' },
   { keys: ['google'], url: 'https://www.google.com', label: 'Google Search' },
   { keys: ['chatgpt'], url: 'https://chatgpt.com', label: 'ChatGPT Web' },
   { keys: ['stackoverflow', 'stack overflow'], url: 'https://stackoverflow.com', label: 'Stack Overflow' }
@@ -226,6 +226,63 @@ let killSwitchState = {
   triggeredAt: 0
 };
 let lastAgentCursorPos = null;
+
+function spawnDetachedBrowser(exePath, url) {
+  return new Promise((resolve, reject) => {
+    try {
+      const child = spawn(exePath, [url], { detached: true, stdio: 'ignore', windowsHide: false });
+      let settled = false;
+      child.once('error', (err) => {
+        if (!settled) {
+          settled = true;
+          reject(err);
+        }
+      });
+      setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          child.unref();
+          resolve(true);
+        }
+      }, 120);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+async function openUrlOnWindows(url) {
+  // Tier 1: Direct installed browser launch (fast, zero shell escaping/timeout bugs on ?, &, %)
+  const browserCandidates = [
+    path.join('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'),
+    path.join('C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'),
+    path.join(os.homedir(), 'AppData\\Local\\Google\\Chrome\\Application\\chrome.exe'),
+    path.join('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'),
+    path.join('C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'),
+    path.join('C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe'),
+    path.join('C:\\Program Files\\Mozilla Firefox\\firefox.exe')
+  ];
+  for (const exe of browserCandidates) {
+    if (fs.existsSync(exe)) {
+      try {
+        await spawnDetachedBrowser(exe, url);
+        return path.basename(exe);
+      } catch {
+        // try next
+      }
+    }
+  }
+
+  // Tier 2: PowerShell ShellExecute default browser (12s timeout)
+  try {
+    await execFileAsync('powershell', ['-NoProfile', '-Command', `Start-Process '${url.replace(/'/g, "''")}'`], 12000);
+    return 'default Windows browser';
+  } catch {
+    // Tier 3: Windows native URL handler fallback (rundll32 accepts raw URL with & safely)
+    await execFileAsync('rundll32.exe', ['url.dll,FileProtocolHandler', url], 10000);
+    return 'Windows URL handler';
+  }
+}
 
 function execFileAsync(bin, args, timeoutMs = 9000) {
   return new Promise((resolve, reject) => {
@@ -928,6 +985,44 @@ const WIN_FAST_APPS = {
   outlook: 'outlook'
 };
 
+function extractGoogleMapsQuery(rawClause) {
+  let q = String(rawClause || '').trim();
+  q = q
+    .replace(/\b(?:on|in|using|via|with)\s+(?:google\s*maps?|gmaps?|maps?)\b/gi, ' ')
+    .replace(/^(?:please\s+)?(?:open|launch|start|show|go\s+to)\s+(?:the\s+)?(?:google\s*maps?|gmaps?|maps?)\s*/i, '')
+    .replace(/\b(?:google\s*maps?|gmaps?|maps?\s+search|map)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(?:search|find|locate|look\s+up|khojo|dhundo|for|on|in)\s+/i, '')
+    .replace(/^(?:for|on|in)\s+/i, '')
+    .trim();
+  if (/^(?:the|my|app|here|it)$/i.test(q)) return '';
+  return q;
+}
+
+function buildGoogleMapsUrlAndTitle(rawQuery) {
+  const cleaned = String(rawQuery || '')
+    .replace(/\b(?:distance|directions?|route|map)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const dirMatch = (cleaned || rawQuery).match(/^(?:from\s+)?(.+?)\s+(?:to|se)\s+(.+)$/i);
+  if (dirMatch) {
+    const origin = dirMatch[1].trim();
+    const destination = dirMatch[2].trim();
+    return {
+      title: `Google Maps Directions: ${origin} → ${destination}`,
+      url: `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`
+    };
+  }
+
+  const place = (cleaned || rawQuery).trim();
+  return {
+    title: `Search Google Maps for "${place}"`,
+    url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`
+  };
+}
+
 function splitCompoundCommand(rawCommand) {
   const text = String(rawCommand || '').trim();
   if (!text) return [];
@@ -1333,12 +1428,59 @@ function deterministicPlan(command) {
       continue;
     }
 
-    // 11. Search Web (or YouTube if YouTube was just opened)
+    // 10b. Google Maps Search & Directions (e.g. "Google Map search Delhi", "Map search Delhi to Bhubaneswar distance")
+    const isMapsClause =
+      /\b(?:google\s*maps?|gmaps?)\b/i.test(lower) ||
+      /\bmap\s+search\b/i.test(lower) ||
+      /\b(?:on|in)\s+maps?\b/i.test(lower) ||
+      /^(?:directions?|route|distance)\s+(?:from|to|between)\b/i.test(lower);
+
+    if (isMapsClause) {
+      inOpenChain = false;
+      const cleanedMapQuery = extractGoogleMapsQuery(clause);
+      if (cleanedMapQuery) {
+        const mapsTarget = buildGoogleMapsUrlAndTitle(cleanedMapQuery);
+        steps.push({
+          id: nextId('step-maps'),
+          type: 'open_url',
+          title: mapsTarget.title,
+          params: { url: mapsTarget.url },
+          overlay: { label: `MAPS // ${cleanedMapQuery.toUpperCase().slice(0, 26)}`, x: 50, y: 20, w: 66, h: 16 }
+        });
+      } else {
+        steps.push({
+          id: nextId('step-maps'),
+          type: 'open_url',
+          title: 'Open Google Maps',
+          params: { url: 'https://www.google.com/maps' },
+          overlay: { label: 'PORTAL // GOOGLE MAPS', x: 50, y: 18, w: 68, h: 14 }
+        });
+      }
+      continue;
+    }
+
+    // 11. Search Web (or YouTube / Google Maps if just opened in previous clause)
     const searchMatch = clause.match(/(?:search|google|khojo|dhundo)\s+(?:for\s+)?["']?([^"'\n]+)["']?/i);
     if (searchMatch) {
       inOpenChain = false;
       const queryText = searchMatch[1].trim();
-      const prevYoutube = steps.length > 0 && String(steps[steps.length - 1]?.params?.url || '').includes('youtube.com');
+      const prevUrl = steps.length > 0 ? String(steps[steps.length - 1]?.params?.url || '') : '';
+      const prevYoutube = prevUrl.includes('youtube.com');
+      const prevMaps = prevUrl.includes('google.com/maps');
+
+      if (prevMaps) {
+        steps.pop();
+        const mapsTarget = buildGoogleMapsUrlAndTitle(queryText);
+        steps.push({
+          id: nextId('step-maps'),
+          type: 'open_url',
+          title: mapsTarget.title,
+          params: { url: mapsTarget.url },
+          overlay: { label: `MAPS // ${queryText.toUpperCase().slice(0, 26)}`, x: 50, y: 20, w: 66, h: 16 }
+        });
+        continue;
+      }
+
       const searchUrl = prevYoutube
         ? `https://www.youtube.com/results?search_query=${encodeURIComponent(queryText)}`
         : `https://www.google.com/search?q=${encodeURIComponent(queryText)}`;
@@ -1351,6 +1493,23 @@ function deterministicPlan(command) {
         overlay: { label: `WEB SEARCH // ${queryText.toUpperCase().slice(0, 26)}`, x: 50, y: 20, w: 64, h: 16 }
       });
       continue;
+    }
+
+    // Handle bare follow-up place/route after "open google map and <place>" without keyword "search"
+    if (steps.length > 0 && String(steps[steps.length - 1]?.params?.url || '') === 'https://www.google.com/maps') {
+      const bareQuery = extractGoogleMapsQuery(clause);
+      if (bareQuery) {
+        steps.pop();
+        const mapsTarget = buildGoogleMapsUrlAndTitle(bareQuery);
+        steps.push({
+          id: nextId('step-maps'),
+          type: 'open_url',
+          title: mapsTarget.title,
+          params: { url: mapsTarget.url },
+          overlay: { label: `MAPS // ${bareQuery.toUpperCase().slice(0, 26)}`, x: 50, y: 20, w: 66, h: 16 }
+        });
+        continue;
+      }
     }
 
     // 12. Direct URL
@@ -1623,7 +1782,7 @@ async function planSkydiveActions(command, modelId = 'auto-smart', imageBase64 =
       'Convert the user voice/text command (English or Hinglish) into a sequence of SMALL, ATOMIC, EFFICIENT steps.',
       'Return ONLY valid JSON: {"summary":"short plan summary","steps":[{"type":"...","title":"short step","params":{}}]}.',
       'Allowed step types: capture_screen, read_ui_tree, list_windows, window_action, focus_window, list_installed_apps, launch_app, open_url, open_path, create_folder, wait, type_text, press_hotkey, scroll_wheel, set_volume, set_brightness, get_telemetry, top_processes, lock_screen, chrome_incognito, list_folder, set_clipboard, get_clipboard, write_desktop_note.',
-      'Rules: (1) If launching an app and then typing/pressing hotkeys, insert {"type":"wait","title":"Wait for window","params":{"ms":800}} between launch_app and type_text. (2) For web searches use open_url with https://www.google.com/search?q=... or YouTube search. (3) For window_action use {"action":"focus|minimize|maximize|restore|close","target":"app name"}. (4) For set_volume/set_brightness use {"level":0-100}. (5) Never output destructive delete/format commands.',
+      'Rules: (1) If launching an app and then typing/pressing hotkeys, insert {"type":"wait","title":"Wait for window","params":{"ms":800}} between launch_app and type_text. (2) For web searches use open_url with https://www.google.com/search?q=... or YouTube search; for Google Maps place searches use https://www.google.com/maps/search/?api=1&query=... and for routes/distance use https://www.google.com/maps/dir/?api=1&origin=...&destination=... (3) For window_action use {"action":"focus|minimize|maximize|restore|close","target":"app name"}. (4) For set_volume/set_brightness use {"level":0-100}. (5) Never output destructive delete/format commands.',
       appSample ? `Installed apps on this laptop include: ${appSample}.` : ''
     ].filter(Boolean).join(' ');
 
@@ -2159,7 +2318,8 @@ async function executeSkydiveStep(step) {
       throw new Error('Invalid URL (must begin with http:// or https://)');
     }
     if (isWin) {
-      await execFileAsync('powershell', ['-NoProfile', '-Command', `Start-Process '${url.replace(/'/g, "''")}'`], 6000);
+      const openedVia = await openUrlOnWindows(url);
+      return { ok: true, durationMs: Date.now() - started, output: `Opened ${url} (${openedVia})` };
     } else if (isMac) {
       await execFileAsync('open', [url], 6000);
     }

@@ -80,6 +80,22 @@ async function runTests() {
   const mutePlan = await skydive.planSkydiveActions('Toggle mute', 'vayun-skydive-core');
   assert.ok(mutePlan.steps.some((s) => s.type === 'press_hotkey'));
 
+  const mapsPlacePlan = await skydive.planSkydiveActions('open google map and search delhi', 'vayun-skydive-core');
+  assert.strictEqual(mapsPlacePlan.steps.length, 1, 'Compound Google Maps search should collapse into 1 URL step');
+  assert.strictEqual(mapsPlacePlan.steps[0].type, 'open_url');
+  assert.strictEqual(mapsPlacePlan.steps[0].params.url, 'https://www.google.com/maps/search/?api=1&query=delhi');
+
+  const mapsRoutePlan = await skydive.planSkydiveActions('Google Map search Delhi to Bhubaneswar distance', 'vayun-skydive-core');
+  assert.strictEqual(mapsRoutePlan.steps[0].type, 'open_url');
+  assert.strictEqual(
+    mapsRoutePlan.steps[0].params.url,
+    'https://www.google.com/maps/dir/?api=1&origin=Delhi&destination=Bhubaneswar'
+  );
+
+  const mapsBareFollowPlan = await skydive.planSkydiveActions('open google map and mumbai', 'vayun-skydive-core');
+  assert.strictEqual(mapsBareFollowPlan.steps.length, 1);
+  assert.strictEqual(mapsBareFollowPlan.steps[0].params.url, 'https://www.google.com/maps/search/?api=1&query=mumbai');
+
   // 4. Execution input & path safety guards
   await assert.rejects(
     () => skydive.executeSkydiveStep({ type: 'open_file', params: { path: path.resolve('/Windows/System32/drivers/etc/hosts') } }),

@@ -472,6 +472,12 @@ async function runCommand(rawCmd) {
           addTimelineStep(step.title, 'error', step.safety.reason);
           continue;
         }
+        if (step.type === 'open_url' && step.params?.url) {
+          const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab', url: step.params.url });
+          addTimelineStep(step.title, r?.ok ? 'done' : 'error', r?.ok ? `Opened ${step.params.url}` : r?.error);
+          syncChromeTabs();
+          continue;
+        }
         const execRes = await fetch(`${state.bridgeUrl}/api/skydive/execute`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -488,7 +494,21 @@ async function runCommand(rawCmd) {
   }
 
   // --- BROWSER FALLBACK ---
-  if (lower.includes('digilocker')) {
+  if (/\b(?:google\s*maps?|gmaps?)\b/i.test(lower) || /\bmap\s+search\b/i.test(lower)) {
+    const cleaned = cmd
+      .replace(/\b(?:open|launch|search|find|on|in|for|google\s*maps?|gmaps?|maps?|map|distance|directions?|route)\b/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const dir = cleaned.match(/^(?:from\s+)?(.+?)\s+(?:to|se)\s+(.+)$/i);
+    const mapUrl = dir
+      ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(dir[1].trim())}&destination=${encodeURIComponent(dir[2].trim())}`
+      : cleaned
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleaned)}`
+      : 'https://www.google.com/maps';
+    await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab', url: mapUrl });
+    addTimelineStep(cleaned ? `Google Maps: ${cleaned}` : 'Opened Google Maps', 'done', mapUrl);
+    syncChromeTabs();
+  } else if (lower.includes('digilocker')) {
     await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action: 'new_tab', url: 'https://www.digilocker.gov.in' });
     addTimelineStep('Opened DigiLocker in Chrome tab', 'done');
   } else if (lower.startsWith('search ')) {
