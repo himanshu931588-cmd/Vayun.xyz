@@ -190,9 +190,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     }
 
     if (msg.type === 'CAPTURE_ACTIVE_TAB') {
-      const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
       const tab = await getActiveTab();
-      sendResponse({ ok: true, screenshot: dataUrl, title: tab?.title || '', url: tab?.url || '' });
+      const tabUrl = tab?.url || '';
+      if (!tab || /^(chrome|edge|about|devtools|chrome-extension):/i.test(tabUrl)) {
+        sendResponse({ ok: false, error: 'Cannot capture restricted browser internal pages (open any https:// tab).' });
+        return;
+      }
+      const dataUrl = await chrome.tabs.captureVisibleTab(null, { format: 'png' });
+      sendResponse({ ok: true, screenshot: dataUrl, title: tab?.title || '', url: tabUrl });
       return;
     }
 
@@ -243,6 +248,29 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         label: msg.label
       });
       sendResponse(res);
+      return;
+    }
+
+    if (msg.type === 'SKYDIVE_ESC_KILL') {
+      const tab = await getActiveTab();
+      if (tab?.id && /^https?:\/\//i.test(tab.url || '')) {
+        try {
+          await chrome.tabs.sendMessage(tab.id, { type: 'SKYDIVE_CLEAR_HUD' });
+        } catch {
+          // ignore
+        }
+      }
+      try {
+        chrome.runtime.sendMessage({ type: 'SKYDIVE_ESC_BROADCAST' }).catch(() => {});
+      } catch {
+        // ignore if sidepanel closed
+      }
+      try {
+        await fetch('http://127.0.0.1:4173/api/skydive/kill-switch', { method: 'GET' });
+      } catch {
+        // ignore if local server offline
+      }
+      sendResponse({ ok: true, killed: true });
       return;
     }
 
