@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Vayun Skydive — Full Windows & Chrome AI Controller",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Total command over Chrome tabs, bookmarks, zoom & webpages + full Windows/macOS laptop control. Free forever with Gemini, ChatGPT & Local AI.",
   "icons": {
     "16": "icon16.png",
