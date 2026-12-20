@@ -2,14 +2,37 @@ const statusEl = document.getElementById('popup-status');
 
 async function runPopupCommand(cmd) {
   if (!cmd) return;
+  const lower = cmd.toLowerCase();
   statusEl.textContent = `Running "${cmd}"...`;
-  const bridges = ['http://localhost:3000', 'http://127.0.0.1:5000'];
+
+  const tabRoutes = [
+    ['new tab', 'new_tab'],
+    ['incognito', 'incognito'],
+    ['mute', 'toggle_mute'],
+    ['reload', 'reload'],
+    ['close tab', 'close']
+  ];
+  for (const [needle, action] of tabRoutes) {
+    if (lower.includes(needle)) {
+      const r = await chrome.runtime.sendMessage({ type: 'TAB_CONTROL', action });
+      statusEl.textContent = r?.ok ? `Chrome: ${r.output || action}` : (r?.error || 'Tab command failed');
+      return;
+    }
+  }
+
+  const stored = await chrome.storage.local.get(['skydiveBridgeUrl', 'skydiveKeys']);
+  const bridges = [stored.skydiveBridgeUrl, 'http://localhost:3000', 'http://127.0.0.1:5000'].filter(Boolean);
   for (const base of bridges) {
     try {
       const planRes = await fetch(`${base}/api/skydive/plan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command: cmd, modelId: 'auto-smart' })
+        body: JSON.stringify({
+          command: cmd,
+          modelId: 'auto-smart',
+          apiKeys: stored.skydiveKeys || {}
+        }),
+        signal: AbortSignal.timeout(2500)
       });
       if (planRes.ok) {
         const plan = await planRes.json();
