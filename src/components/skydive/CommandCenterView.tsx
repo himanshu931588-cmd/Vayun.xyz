@@ -81,6 +81,8 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
   const abortRef = useRef(false);
   const recognitionRef = useRef<any>(null);
   const cmdInputRef = useRef<HTMLInputElement>(null);
+  const cmdHistoryRef = useRef<string[]>([]);
+  const historyIdxRef = useRef<number>(-1);
 
   // Layer 2: WebRTC Video + Parallel Audio Stream
   const [webrtcActive, setWebrtcActive] = useState(false);
@@ -418,6 +420,11 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
     const inputCmd = (overrideText ?? command).trim();
     if (!inputCmd) return;
     if (overrideText !== undefined) setCommand(overrideText);
+
+    if (cmdHistoryRef.current[0] !== inputCmd) {
+      cmdHistoryRef.current = [inputCmd, ...cmdHistoryRef.current].slice(0, 25);
+    }
+    historyIdxRef.current = -1;
 
     abortRef.current = false;
     setIsRunning(true);
@@ -818,7 +825,23 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 value={command}
                 onChange={(e) => setCommand(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleRunCommand();
+                  if (e.key === 'Enter') {
+                    handleRunCommand();
+                  } else if (e.key === 'ArrowUp' && cmdHistoryRef.current.length > 0) {
+                    e.preventDefault();
+                    const nextIdx = Math.min(cmdHistoryRef.current.length - 1, historyIdxRef.current + 1);
+                    historyIdxRef.current = nextIdx;
+                    setCommand(cmdHistoryRef.current[nextIdx]);
+                  } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (historyIdxRef.current <= 0) {
+                      historyIdxRef.current = -1;
+                      setCommand('');
+                    } else {
+                      historyIdxRef.current -= 1;
+                      setCommand(cmdHistoryRef.current[historyIdxRef.current]);
+                    }
+                  }
                 }}
                 placeholder='Command any app/window: "Open Notepad and type \"Hello\"", "Minimize Chrome", "Open C drive"'
                 className={`flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border text-sm font-mono focus:outline-hidden ${
