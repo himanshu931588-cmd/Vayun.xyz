@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc --noEmit",
+    "test:skydive": "node scripts/test-skydive.cjs",
     "preview": "vite preview",
     "backend": "node backend/server.cjs"
   },
