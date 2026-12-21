@@ -140,7 +140,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
   });
 
   const cardClass = `rounded-2xl border p-4 ${
-    isLight ? 'bg-white border-[#CBD5E1] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
+    isLight ? 'bg-[#FFFDF7] border-[#DFD2B8] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
   }`;
 
   const layers = [
@@ -243,7 +243,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
               <div
                 key={rt.label}
                 className={`p-2.5 rounded-xl border ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                 }`}
               >
                 <div className="flex items-center gap-1.5 font-semibold">
@@ -265,7 +265,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
                 type="button"
                 onClick={() => downloadCompanion('windows')}
                 className={`flex-1 px-3 py-2 rounded-xl border text-xs font-mono flex items-center justify-center gap-1.5 ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7]' : 'bg-[#0B0D12] border-[#222838] hover:border-[#1CC8FF]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] hover:border-[#0F766E]' : 'bg-[#0B0D12] border-[#222838] hover:border-[#1CC8FF]'
                 }`}
               >
                 <Download className="w-3.5 h-3.5 text-[#1CC8FF]" />
@@ -275,7 +275,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
                 type="button"
                 onClick={() => downloadCompanion('mac')}
                 className={`flex-1 px-3 py-2 rounded-xl border text-xs font-mono flex items-center justify-center gap-1.5 ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#0284C7]' : 'bg-[#0B0D12] border-[#222838] hover:border-[#1CC8FF]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] hover:border-[#0F766E]' : 'bg-[#0B0D12] border-[#222838] hover:border-[#1CC8FF]'
                 }`}
               >
                 <Laptop className="w-3.5 h-3.5 text-[#1CC8FF]" />
@@ -299,7 +299,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
                 }}
                 placeholder="Ask anything in English or Hinglish..."
                 className={`flex-1 px-3 py-2 rounded-xl border text-xs font-mono ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                 }`}
               />
               <button
@@ -307,7 +307,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
                 onClick={handleTestChat}
                 disabled={isChatting}
                 className={`px-3.5 py-2 rounded-xl text-xs font-mono font-semibold flex items-center gap-1 ${
-                  isLight ? 'bg-[#0284C7] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+                  isLight ? 'bg-[#0F766E] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
                 }`}
               >
                 <Send className="w-3.5 h-3.5" />
@@ -317,7 +317,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
             {chatReply && (
               <pre
                 className={`p-3 rounded-xl border text-xs font-mono whitespace-pre-wrap max-h-40 overflow-y-auto ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838] text-[#F4F7FA]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#231B12]' : 'bg-[#0B0D12] border-[#222838] text-[#F4F7FA]'
                 }`}
               >
                 {chatReply}
@@ -450,7 +450,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
                           type="button"
                           onClick={onOpenKeyModal}
                           className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono ${
-                            isLight ? 'bg-white border-[#CBD5E1] text-[#0284C7]' : 'bg-[#131722] border-[#222838] text-[#1CC8FF]'
+                            isLight ? 'bg-[#FFFDF7] border-[#D8C9AB] text-[#0369A1]' : 'bg-[#131722] border-[#222838] text-[#1CC8FF]'
                           }`}
                         >
                           {isInstalled ? 'Edit Key' : 'Set Key'}
@@ -479,7 +479,7 @@ export const ModelsAndTechView: React.FC<ModelsAndTechViewProps> = ({
                             notifyToast(`Copied: ${m.pullCommand}`);
                           }}
                           className={`p-1.5 rounded-lg border text-[10px] font-mono ${
-                            isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
+                            isLight ? 'bg-[#FFFDF7] border-[#D8C9AB] text-[#231B12]' : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
                           }`}
                           title={m.pullCommand}
                         >

@@ -94,7 +94,9 @@ export const ChristmasLightsGarland: React.FC<{ theme?: 'dark' | 'light' }> = ({
 
   return (
     <div
-      className="w-full overflow-hidden select-none pointer-events-none relative h-4 border-b border-[#1E3A2F]/50"
+      className={`w-full overflow-hidden select-none pointer-events-none relative h-4 border-b ${
+        theme === 'light' ? 'border-[#DFD2B8]/70' : 'border-[#1E3A2F]/50'
+      }`}
       aria-hidden="true"
     >
       <div

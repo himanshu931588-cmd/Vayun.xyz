@@ -178,7 +178,7 @@ export const BharatFreeHubView: React.FC<BharatFreeHubViewProps> = ({
   };
 
   const cardClass = `rounded-2xl border p-4 ${
-    isLight ? 'bg-white border-[#CBD5E1] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
+    isLight ? 'bg-[#FFFDF7] border-[#DFD2B8] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
   }`;
 
   return (
@@ -330,7 +330,7 @@ export const BharatFreeHubView: React.FC<BharatFreeHubViewProps> = ({
               value={promptInput}
               onChange={(e) => setPromptInput(e.target.value)}
               className={`flex-1 px-3 py-2 rounded-xl border text-xs font-mono resize-none ${
-                isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
               }`}
             />
             <button
@@ -338,7 +338,7 @@ export const BharatFreeHubView: React.FC<BharatFreeHubViewProps> = ({
               onClick={runFreeHelper}
               disabled={isGenerating}
               className={`px-4 rounded-xl text-xs font-mono font-semibold flex items-center gap-1.5 shrink-0 ${
-                isLight ? 'bg-[#0284C7] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+                isLight ? 'bg-[#0F766E] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
               }`}
             >
               <Send className="w-3.5 h-3.5" />
@@ -351,7 +351,7 @@ export const BharatFreeHubView: React.FC<BharatFreeHubViewProps> = ({
             value={outputText}
             onChange={(e) => setOutputText(e.target.value)}
             className={`flex-1 w-full p-3 rounded-xl border text-xs font-mono leading-relaxed ${
-              isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]' : 'bg-[#0B0D12] border-[#222838] text-[#F4F7FA]'
+              isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#231B12]' : 'bg-[#0B0D12] border-[#222838] text-[#F4F7FA]'
             }`}
           />
 
@@ -363,7 +363,7 @@ export const BharatFreeHubView: React.FC<BharatFreeHubViewProps> = ({
                 notifyToast('Copied to clipboard');
               }}
               className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 ${
-                isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                isLight ? 'bg-[#FFFDF7] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
               }`}
             >
               <Clipboard className="w-3.5 h-3.5" />
@@ -373,7 +373,7 @@ export const BharatFreeHubView: React.FC<BharatFreeHubViewProps> = ({
               type="button"
               onClick={saveOutputToDesktop}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold flex items-center gap-1.5 ${
-                isLight ? 'bg-[#0284C7] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+                isLight ? 'bg-[#0F766E] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
               }`}
             >
               <Save className="w-3.5 h-3.5" />

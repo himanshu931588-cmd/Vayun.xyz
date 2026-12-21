@@ -184,7 +184,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
   };
 
   const cardClass = `rounded-2xl border p-4 ${
-    isLight ? 'bg-white border-[#CBD5E1] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
+    isLight ? 'bg-[#FFFDF7] border-[#DFD2B8] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
   }`;
 
   return (
@@ -269,7 +269,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
           {/* Volume Slider + Media */}
           <div
             className={`p-3 rounded-xl border space-y-3 ${
-              isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+              isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
             }`}
           >
             <div className="flex items-center justify-between text-xs font-mono">
@@ -317,7 +317,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                       type="button"
                       onClick={() => handleSetBrightness(b, true)}
                       className={`px-1.5 py-0.5 rounded text-[10px] border ${
-                        isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#131722] border-[#222838]'
+                        isLight ? 'bg-[#FFFDF7] border-[#D8C9AB]' : 'bg-[#131722] border-[#222838]'
                       }`}
                     >
                       {b}%
@@ -343,7 +343,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                     type="button"
                     onClick={() => handleSetVolume(v, true)}
                     className={`px-2 py-1 rounded text-[10px] font-mono border ${
-                      isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#131722] border-[#222838]'
+                      isLight ? 'bg-[#FFFDF7] border-[#D8C9AB]' : 'bg-[#131722] border-[#222838]'
                     }`}
                   >
                     {v}%
@@ -420,7 +420,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                     onChange={(e) => setAppQuery(e.target.value)}
                     placeholder="Filter any app..."
                     className={`pl-6 pr-2 py-1 rounded-lg border text-[11px] font-mono w-36 ${
-                      isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                      isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                     }`}
                   />
                 </div>
@@ -471,7 +471,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                     key={`${w.app}-${i}`}
                     className={`p-2 rounded-xl border text-xs font-mono flex items-center justify-between gap-2 ${
                       isLight
-                        ? 'bg-[#F8FAFC] border-[#CBD5E1]'
+                        ? 'bg-[#F4ECDB] border-[#D8C9AB]'
                         : 'bg-[#0B0D12] border-[#222838]'
                     }`}
                   >
@@ -601,7 +601,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                       className={`px-2 py-1 rounded-lg text-[11px] font-mono capitalize ${
                         folderTab === f
                           ? isLight
-                            ? 'bg-[#0284C7] text-white'
+                            ? 'bg-[#0F766E] text-white'
                             : 'bg-[#1CC8FF] text-[#0B0D12] font-semibold'
                           : 'text-[#9AA4B2]'
                       }`}
@@ -670,7 +670,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                 onChange={(e) => setClipboardText(e.target.value)}
                 placeholder="Live system clipboard..."
                 className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] font-mono ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                 }`}
               />
               <div className="flex gap-1.5">
@@ -679,7 +679,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                   value={noteFilename}
                   onChange={(e) => setNoteFilename(e.target.value)}
                   className={`w-36 px-2 py-1 rounded-lg border text-[11px] font-mono ${
-                    isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                    isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                   }`}
                 />
                 <input
@@ -688,14 +688,14 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                   onChange={(e) => setNoteContent(e.target.value)}
                   placeholder="Write quick note to Desktop..."
                   className={`flex-1 px-2 py-1 rounded-lg border text-[11px] font-mono ${
-                    isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                    isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={handleSaveDesktopNote}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold flex items-center gap-1 ${
-                    isLight ? 'bg-[#0284C7] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+                    isLight ? 'bg-[#0F766E] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
                   }`}
                 >
                   <Save className="w-3 h-3" />
@@ -784,7 +784,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
               <div
                 key={`${p.name}-${p.pid}`}
                 className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-mono flex items-center justify-between gap-2 ${
-                  isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B0D12] border-[#222838]'
+                  isLight ? 'bg-[#F4ECDB] border-[#E2D4B7]' : 'bg-[#0B0D12] border-[#222838]'
                 }`}
               >
                 <span className="truncate font-semibold">{p.name}</span>

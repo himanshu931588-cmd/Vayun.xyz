@@ -29,9 +29,9 @@ import { ApiKeysConfig, DiscoveryPayload, SkydiveTab } from './components/skydiv
 export function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
-      return localStorage.getItem('vayun_skydive_theme') === 'light' ? 'light' : 'dark';
+      return localStorage.getItem('vayun_skydive_theme_v2') === 'dark' ? 'dark' : 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
   const [activeTab, setActiveTab] = useState<SkydiveTab>('command');
@@ -69,7 +69,7 @@ export function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('vayun_skydive_theme', theme);
+      localStorage.setItem('vayun_skydive_theme_v2', theme);
     } catch {
       // ignore
     }
@@ -181,7 +181,7 @@ export function App() {
     <div
       className={`min-h-screen flex flex-col font-sans transition-colors relative ${
         isLight
-          ? 'bg-puzzle-light text-[#0B0D12] selection:bg-emerald-500/25'
+          ? 'bg-puzzle-light text-[#231B12] selection:bg-amber-400/25'
           : 'bg-puzzle-dark text-[#F4F7FA] selection:bg-emerald-500/25'
       }`}
     >
@@ -190,7 +190,7 @@ export function App() {
       {/* Top Skydive Holiday Workstation Header */}
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-md ${
-          isLight ? 'bg-white/90 border-emerald-200' : 'bg-[#08120E]/90 border-[#1E3A2F]'
+          isLight ? 'bg-[#FFFDF7]/92 border-[#DFD2B8]' : 'bg-[#08120E]/90 border-[#1E3A2F]'
         }`}
       >
         <ChristmasLightsGarland theme={theme} />
@@ -226,7 +226,7 @@ export function App() {
                         ? 'bg-gradient-to-r from-[#E51A24] to-emerald-600 text-white font-semibold shadow-sm'
                         : 'bg-gradient-to-r from-[#E51A24] via-rose-600 to-emerald-600 text-white font-semibold shadow-[0_0_18px_rgba(229,26,36,0.35)]'
                       : isLight
-                      ? 'text-[#334155] hover:bg-emerald-50'
+                      ? 'text-[#4B3E2F] hover:bg-[#F3E9D4]'
                       : 'text-[#CBD5E1] hover:text-white hover:bg-[#13221B]'
                   }`}
                 >
@@ -244,7 +244,7 @@ export function App() {
               onChange={(e) => setSelectedModelId(e.target.value)}
               className={`max-w-[190px] px-2.5 py-1.5 rounded-xl border text-xs font-mono focus:outline-hidden ${
                 isLight
-                  ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
+                  ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#231B12]'
                   : 'bg-[#131722] border-[#222838] text-[#1CC8FF]'
               }`}
               title="Select Active Local AI Model"
@@ -276,12 +276,12 @@ export function App() {
               onClick={() => setIsExtModalOpen(true)}
               className={`px-2.5 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1 ${
                 isLight
-                  ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] hover:border-[#0284C7]'
+                  ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#231B12] hover:border-[#0F766E]'
                   : 'bg-[#131722] border-[#222838] text-[#F4F7FA] hover:border-[#1CC8FF]'
               }`}
               title="Install Chrome / Edge Side Panel Extension or Pop-Out Dock"
             >
-              <Puzzle className="w-3.5 h-3.5 text-[#1CC8FF]" />
+              <Puzzle className={`w-3.5 h-3.5 ${isLight ? 'text-[#0F766E]' : 'text-[#1CC8FF]'}`} />
               <span className="hidden lg:inline">Extension</span>
             </button>
 
@@ -290,9 +290,11 @@ export function App() {
               onClick={() => setIsKeyModalOpen(true)}
               className={`px-2.5 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1 ${
                 apiKeys.geminiKey || apiKeys.openaiKey
-                  ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-400'
+                  ? isLight
+                    ? 'border-emerald-400 bg-emerald-100 text-emerald-800'
+                    : 'border-emerald-500/60 bg-emerald-500/10 text-emerald-400'
                   : isLight
-                  ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0284C7]'
+                  ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#0369A1]'
                   : 'bg-[#131722] border-[#222838] text-[#1CC8FF]'
               }`}
               title="Connect Free Gemini or ChatGPT API Key"
@@ -329,7 +331,7 @@ export function App() {
               type="button"
               onClick={probeLocalServer}
               className={`p-2 rounded-xl border ${
-                isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155]' : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
+                isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#4B3E2F]' : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
               }`}
               title="Refresh local runtimes"
             >
@@ -341,9 +343,11 @@ export function App() {
               onClick={() => setSnowEnabled((s) => !s)}
               className={`p-2 rounded-xl border ${
                 snowEnabled
-                  ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#38BDF8]'
+                  ? isLight
+                    ? 'border-sky-400 bg-sky-100 text-sky-700'
+                    : 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#38BDF8]'
                   : isLight
-                  ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#64748B]'
+                  ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#6B5D4A]'
                   : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
               }`}
               title={snowEnabled ? 'Pause Snowfall' : 'Enable Snowfall'}
@@ -355,9 +359,9 @@ export function App() {
               type="button"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               className={`p-2 rounded-xl border ${
-                isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
+                isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#231B12]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
               }`}
-              title="Toggle Dark / Light Theme"
+              title="Toggle Cream / Dark Theme"
             >
               {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
             </button>
@@ -429,43 +433,47 @@ export function App() {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div
             className={`w-full max-w-md rounded-2xl border p-5 space-y-4 shadow-2xl ${
-              isLight ? 'bg-white border-[#CBD5E1] text-[#0F172A]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
+              isLight ? 'bg-[#FFFDF7] border-[#DFD2B8] text-[#231B12]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-display font-bold text-base">
-                <KeyRound className="w-4 h-4 text-[#1CC8FF]" />
+                <KeyRound className={`w-4 h-4 ${isLight ? 'text-[#0369A1]' : 'text-[#1CC8FF]'}`} />
                 <span>Connect Gemini or ChatGPT Brain</span>
               </div>
-              <button type="button" onClick={() => setIsKeyModalOpen(false)} className="p-1 text-[#9AA4B2] hover:text-white">
+              <button
+                type="button"
+                onClick={() => setIsKeyModalOpen(false)}
+                className={`p-1 ${isLight ? 'text-[#6B5D4A] hover:text-[#231B12]' : 'text-[#9AA4B2] hover:text-white'}`}
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-[#9AA4B2]">
+            <p className={`text-xs ${isLight ? 'text-[#6B5D4A]' : 'text-[#9AA4B2]'}`}>
               Optional: Paste a free Google Gemini key (aistudio.google.com) or OpenAI ChatGPT key so Skydive converts complex voice/text tasks into small steps. Keys stay strictly in your laptop&apos;s browser storage.
             </p>
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-mono text-[#1CC8FF] mb-1">Google Gemini API Key (Free Tier Available)</label>
+                <label className={`block text-[11px] font-mono mb-1 ${isLight ? 'text-[#0369A1] font-semibold' : 'text-[#1CC8FF]'}`}>Google Gemini API Key (Free Tier Available)</label>
                 <input
                   type="password"
                   value={apiKeys.geminiKey}
                   onChange={(e) => setApiKeys((k) => ({ ...k, geminiKey: e.target.value }))}
                   placeholder="AIza..."
                   className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${
-                    isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                    isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                   }`}
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-emerald-400 mb-1">OpenAI ChatGPT API Key (Optional)</label>
+                <label className={`block text-[11px] font-mono mb-1 ${isLight ? 'text-emerald-700 font-semibold' : 'text-emerald-400'}`}>OpenAI ChatGPT API Key (Optional)</label>
                 <input
                   type="password"
                   value={apiKeys.openaiKey}
                   onChange={(e) => setApiKeys((k) => ({ ...k, openaiKey: e.target.value }))}
                   placeholder="sk-..."
                   className={`w-full px-3 py-2 rounded-xl border text-xs font-mono ${
-                    isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                    isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                   }`}
                 />
               </div>
@@ -479,7 +487,9 @@ export function App() {
                   localStorage.removeItem('vayun_skydive_keys');
                   notifyToast('Cleared saved API keys', 'neutral');
                 }}
-                className="px-3 py-1.5 rounded-xl border border-[#222838] text-xs font-mono text-[#9AA4B2]"
+                className={`px-3 py-1.5 rounded-xl border text-xs font-mono ${
+                  isLight ? 'border-[#D8C9AB] text-[#6B5D4A]' : 'border-[#222838] text-[#9AA4B2]'
+                }`}
               >
                 Clear
               </button>
@@ -490,7 +500,9 @@ export function App() {
                   setIsKeyModalOpen(false);
                   notifyToast('Saved AI keys locally on your laptop');
                 }}
-                className="px-4 py-1.5 rounded-xl bg-[#1CC8FF] text-[#0B0D12] text-xs font-mono font-semibold"
+                className={`px-4 py-1.5 rounded-xl text-xs font-mono font-semibold ${
+                  isLight ? 'bg-[#0F766E] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+                }`}
               >
                 Save &amp; Use
               </button>
@@ -504,39 +516,45 @@ export function App() {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div
             className={`w-full max-w-lg rounded-2xl border p-5 space-y-4 shadow-2xl ${
-              isLight ? 'bg-white border-[#CBD5E1] text-[#0F172A]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
+              isLight ? 'bg-[#FFFDF7] border-[#DFD2B8] text-[#231B12]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-display font-bold text-base">
-                <Puzzle className="w-4 h-4 text-[#1CC8FF]" />
+                <Puzzle className={`w-4 h-4 ${isLight ? 'text-[#0F766E]' : 'text-[#1CC8FF]'}`} />
                 <span>Use Vayun Skydive as a Browser Extension</span>
               </div>
-              <button type="button" onClick={() => setIsExtModalOpen(false)} className="p-1 text-[#9AA4B2] hover:text-white">
+              <button
+                type="button"
+                onClick={() => setIsExtModalOpen(false)}
+                className={`p-1 ${isLight ? 'text-[#6B5D4A] hover:text-[#231B12]' : 'text-[#9AA4B2] hover:text-white'}`}
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#9AA4B2] leading-relaxed">
+            <p className={`text-xs leading-relaxed ${isLight ? 'text-[#6B5D4A]' : 'text-[#9AA4B2]'}`}>
               Load the built-in <strong>Manifest V3 Side Panel Extension</strong> in Google Chrome or Microsoft Edge to control webpages, inspect DOM elements, use Gemini/ChatGPT/Local models, and trigger laptop tasks from any tab (`Alt+Shift+S`).
             </p>
 
             <div
               className={`p-3 rounded-xl border space-y-2 text-xs font-mono ${
-                isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
               }`}
             >
-              <div className="font-bold text-[#1CC8FF]">3-Step Setup (30 Seconds):</div>
-              <div>1. Open <span className="text-emerald-400">chrome://extensions</span> (or <span className="text-emerald-400">edge://extensions</span>)</div>
+              <div className={`font-bold ${isLight ? 'text-[#0369A1]' : 'text-[#1CC8FF]'}`}>3-Step Setup (30 Seconds):</div>
+              <div>1. Open <span className={isLight ? 'text-emerald-700 font-semibold' : 'text-emerald-400'}>chrome://extensions</span> (or <span className={isLight ? 'text-emerald-700 font-semibold' : 'text-emerald-400'}>edge://extensions</span>)</div>
               <div>2. Turn ON <strong>Developer mode</strong> (top right)</div>
-              <div>3. Click <strong>Load unpacked</strong> and select the <span className="text-[#1CC8FF]">public/extension</span> folder (or extract the zip below).</div>
+              <div>3. Click <strong>Load unpacked</strong> and select the <span className={isLight ? 'text-[#0369A1] font-semibold' : 'text-[#1CC8FF]'}>public/extension</span> folder (or extract the zip below).</div>
             </div>
 
             <div className="flex flex-wrap gap-2">
               <a
                 href="/vayun-extension.zip"
                 download="vayun-skydive-extension.zip"
-                className="flex-1 px-3 py-2 rounded-xl bg-[#1CC8FF] text-[#0B0D12] text-xs font-mono font-bold flex items-center justify-center gap-1.5"
+                className={`flex-1 px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-1.5 ${
+                  isLight ? 'bg-[#0F766E] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+                }`}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Extension (.zip)</span>
@@ -548,7 +566,7 @@ export function App() {
                   notifyToast('Copied extension folder path');
                 }}
                 className={`px-3 py-2 rounded-xl border text-xs font-mono flex items-center gap-1.5 ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
                 }`}
               >
                 <Copy className="w-3.5 h-3.5" />
@@ -560,7 +578,11 @@ export function App() {
                   window.open(window.location.href, 'vayun_skydive_dock', 'width=430,height=780,left=40,top=40');
                   setIsExtModalOpen(false);
                 }}
-                className="px-3 py-2 rounded-xl border border-emerald-500/50 bg-emerald-500/10 text-emerald-400 text-xs font-mono font-semibold flex items-center gap-1.5"
+                className={`px-3 py-2 rounded-xl border text-xs font-mono font-semibold flex items-center gap-1.5 ${
+                  isLight
+                    ? 'border-emerald-400 bg-emerald-100 text-emerald-800'
+                    : 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400'
+                }`}
               >
                 <PanelRightOpen className="w-3.5 h-3.5" />
                 <span>Pop-Out Mini Dock</span>
@@ -573,7 +595,7 @@ export function App() {
       {/* Minimal Holiday Footer */}
       <footer
         className={`relative z-20 border-t px-4 py-3 text-[11px] font-mono ${
-          isLight ? 'border-emerald-200 text-[#334155] bg-white/70' : 'border-[#1E3A2F] text-[#9AA4B2] bg-[#08120E]/70'
+          isLight ? 'border-[#DFD2B8] text-[#4B3E2F] bg-[#FFFDF7]/85' : 'border-[#1E3A2F] text-[#9AA4B2] bg-[#08120E]/70'
         }`}
       >
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">

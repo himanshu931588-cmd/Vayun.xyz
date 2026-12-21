@@ -45,7 +45,7 @@ export const ToastContainer: React.FC<{ theme?: 'dark' | 'light' }> = ({ theme =
           key={t.id}
           className={`pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-2xl flex items-center gap-2.5 text-xs font-mono transition-all ${
             isLight
-              ? 'bg-white border-[#E2E8F0] text-[#0B0D12]'
+              ? 'bg-[#FFFDF7] border-[#DFD2B8] text-[#231B12]'
               : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
           }`}
         >

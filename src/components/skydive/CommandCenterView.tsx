@@ -728,7 +728,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
         {/* LEFT PANE: Voice + Command + Safety + Action Timeline + Multimodal Chat */}
         <div
           className={`xl:col-span-5 rounded-2xl border p-4 flex flex-col gap-4 ${
-            isLight ? 'bg-white border-[#CBD5E1] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
+            isLight ? 'bg-[#FFFDF7] border-[#DFD2B8] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
           }`}
         >
           {/* Command Header & Layer Toggles */}
@@ -738,7 +738,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 type="button"
                 onClick={() => setVoiceLang((l) => (l === 'en-IN' ? 'hi-IN' : 'en-IN'))}
                 className={`px-2 py-1 rounded-lg border text-[11px] font-mono flex items-center gap-1 ${
-                  isLight ? 'border-[#CBD5E1] bg-[#F8FAFC] text-[#334155]' : 'border-[#222838] bg-[#0B0D12] text-[#9AA4B2]'
+                  isLight ? 'border-[#D8C9AB] bg-[#F4ECDB] text-[#4B3E2F]' : 'border-[#222838] bg-[#0B0D12] text-[#9AA4B2]'
                 }`}
                 title="Switch speech language (English India / Hindi)"
               >
@@ -891,7 +891,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             {/* Parallel Web Audio Stream Bar */}
             <div
               className={`px-3 py-1.5 rounded-xl border flex items-center justify-between gap-3 ${
-                isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B0D12] border-[#222838]'
+                isLight ? 'bg-[#F4ECDB] border-[#E2D4B7]' : 'bg-[#0B0D12] border-[#222838]'
               }`}
             >
               <button
@@ -1013,7 +1013,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                     {step.output && (
                       <pre
                         className={`text-[11px] font-mono whitespace-pre-wrap break-all max-h-24 overflow-y-auto p-2 rounded-lg border ${
-                          isLight ? 'bg-white border-[#E2E8F0] text-[#334155]' : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
+                          isLight ? 'bg-[#FFFDF7] border-[#E2D4B7] text-[#4B3E2F]' : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
                         }`}
                       >
                         {step.output}
@@ -1025,7 +1025,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             ) : (
               <div
                 className={`h-36 rounded-xl border border-dashed flex flex-col items-center justify-center text-center p-4 text-xs font-mono ${
-                  isLight ? 'border-[#CBD5E1] bg-[#F8FAFC] text-[#64748B]' : 'border-[#222838] text-[#9AA4B2]'
+                  isLight ? 'border-[#D8C9AB] bg-[#F4ECDB] text-[#6B5D4A]' : 'border-[#222838] text-[#9AA4B2]'
                 }`}
               >
                 <Sparkles className="w-5 h-5 mb-1.5 text-[#1CC8FF]" />
@@ -1038,7 +1038,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
           {/* Layer 3: Multimodal Screen Q&A */}
           <div
             className={`p-3 rounded-xl border space-y-2 ${
-              isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#0B0D12] border-[#222838]'
+              isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#0B0D12] border-[#222838]'
             }`}
           >
             <div className="flex items-center justify-between text-[11px] font-mono">
@@ -1080,7 +1080,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 }}
                 placeholder="Ask AI about live screen frame or any question..."
                 className={`flex-1 px-3 py-1.5 rounded-lg border text-xs font-mono focus:outline-hidden ${
-                  isLight ? 'bg-white border-[#CBD5E1] text-[#0F172A]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
+                  isLight ? 'bg-[#FFFDF7] border-[#D8C9AB] text-[#231B12]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
                 }`}
               />
               <button
@@ -1088,7 +1088,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 onClick={handleAskVision}
                 disabled={isVisionAsking}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold flex items-center gap-1 ${
-                  isLight ? 'bg-[#0284C7] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+                  isLight ? 'bg-[#0F766E] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
                 }`}
               >
                 <Send className="w-3 h-3" />
@@ -1098,7 +1098,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             {visionReply && (
               <pre
                 className={`p-2.5 rounded-lg border text-[11px] font-mono whitespace-pre-wrap max-h-28 overflow-y-auto ${
-                  isLight ? 'bg-white border-[#CBD5E1] text-[#0F172A]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
+                  isLight ? 'bg-[#FFFDF7] border-[#D8C9AB] text-[#231B12]' : 'bg-[#131722] border-[#222838] text-[#F4F7FA]'
                 }`}
               >
                 {visionReply}
@@ -1110,7 +1110,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
         {/* RIGHT PANE: Layer 1 & 2 Live WebRTC / Desktop Stream + Click-to-Control + UI Tree Overlay */}
         <div
           className={`xl:col-span-7 rounded-2xl border p-4 flex flex-col gap-3 ${
-            isLight ? 'bg-white border-[#CBD5E1] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
+            isLight ? 'bg-[#FFFDF7] border-[#DFD2B8] shadow-sm' : 'bg-[#131722]/95 border-[#222838]'
           }`}
         >
           {/* Screen Controls Toolbar */}
@@ -1136,7 +1136,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 onClick={() => captureOsScreen(false)}
                 disabled={isCapturing}
                 className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]' : 'bg-[#0B0D12] border-[#222838] text-[#F4F7FA]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#231B12]' : 'bg-[#0B0D12] border-[#222838] text-[#F4F7FA]'
                 }`}
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isCapturing ? 'animate-spin' : ''}`} />
@@ -1162,7 +1162,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 type="button"
                 onClick={inspectUiTree}
                 className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1 ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0284C7]' : 'bg-[#0B0D12] border-[#222838] text-[#1CC8FF]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#0369A1]' : 'bg-[#0B0D12] border-[#222838] text-[#1CC8FF]'
                 }`}
                 title="Layer 4: Read Windows UI Automation / macOS AXUIElement Tree"
               >
@@ -1177,7 +1177,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                   type="button"
                   onClick={() => flashNativeOverlay(activeOverlay)}
                   className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono ${
-                    isLight ? 'bg-white border-[#CBD5E1] text-[#0F172A]' : 'bg-[#0B0D12] border-[#222838] text-[#1CC8FF]'
+                    isLight ? 'bg-[#FFFDF7] border-[#D8C9AB] text-[#231B12]' : 'bg-[#0B0D12] border-[#222838] text-[#1CC8FF]'
                   }`}
                   title="Layer 1: Render transparent click-through highlight on real Windows OS desktop"
                 >
@@ -1202,7 +1202,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 type="button"
                 onClick={() => drawCanvasRef.current?.getContext('2d')?.clearRect(0, 0, 960, 540)}
                 className={`p-1.5 rounded-lg border ${
-                  isLight ? 'bg-white border-[#CBD5E1] text-[#64748B]' : 'bg-[#0B0D12] border-[#222838] text-[#9AA4B2]'
+                  isLight ? 'bg-[#FFFDF7] border-[#D8C9AB] text-[#6B5D4A]' : 'bg-[#0B0D12] border-[#222838] text-[#9AA4B2]'
                 }`}
                 title="Clear annotations"
               >
@@ -1216,7 +1216,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             onClick={handleScreenClick}
             className={`relative flex-1 min-h-[340px] rounded-xl border overflow-hidden flex items-center justify-center ${
               drawEnabled ? 'cursor-crosshair' : 'cursor-pointer'
-            } ${isLight ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-[#07090D] border-[#222838]'}`}
+            } ${isLight ? 'bg-[#F4ECDB] border-[#D8C9AB]' : 'bg-[#07090D] border-[#222838]'}`}
             title={drawEnabled ? 'Draw annotations' : 'Click anywhere on screen to inject OS click at that exact coordinate'}
           >
             <video
@@ -1238,7 +1238,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             {!webrtcActive && !screenUrl && (
               <div className="text-center p-6 space-y-2.5 max-w-md">
                 <Monitor className="w-10 h-10 mx-auto text-[#1CC8FF]" />
-                <div className={`text-sm font-display font-semibold ${isLight ? 'text-[#0F172A]' : 'text-[#F4F7FA]'}`}>
+                <div className={`text-sm font-display font-semibold ${isLight ? 'text-[#231B12]' : 'text-[#F4F7FA]'}`}>
                   Live Desktop Vision & Click-to-Control Canvas
                 </div>
                 <p className="text-xs font-mono text-[#9AA4B2]">
@@ -1321,14 +1321,14 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 }}
                 placeholder="Inject text into active desktop window..."
                 className={`flex-1 px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-hidden ${
-                  isLight ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]' : 'bg-[#0B0D12] border-[#222838] text-[#F4F7FA]'
+                  isLight ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#231B12]' : 'bg-[#0B0D12] border-[#222838] text-[#F4F7FA]'
                 }`}
               />
               <button
                 type="button"
                 onClick={sendRemoteType}
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold ${
-                  isLight ? 'bg-[#0284C7] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
+                  isLight ? 'bg-[#0F766E] text-white' : 'bg-[#1CC8FF] text-[#0B0D12]'
                 }`}
               >
                 Type
@@ -1351,7 +1351,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                   onClick={() => sendHotkey(hk.key)}
                   className={`px-2 py-1 rounded-lg border text-[11px] font-mono ${
                     isLight
-                      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155] hover:border-[#0284C7]'
+                      ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#4B3E2F] hover:border-[#0F766E]'
                       : 'bg-[#0B0D12] border-[#222838] text-[#9AA4B2] hover:border-[#1CC8FF] hover:text-[#1CC8FF]'
                   }`}
                 >
@@ -1371,7 +1371,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                   }}
                   className={`px-2 py-1 rounded-lg border text-[11px] font-mono ${
                     isLight
-                      ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#334155] hover:border-[#0284C7]'
+                      ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#4B3E2F] hover:border-[#0F766E]'
                       : 'bg-[#0B0D12] border-[#222838] text-[#9AA4B2] hover:border-[#1CC8FF] hover:text-[#1CC8FF]'
                   }`}
                   title={`Scroll active window ${dir}`}

@@ -6,21 +6,21 @@
   <title>Vayun Skydive Control Center</title>
   <style>
     :root {
-      --bg: #07100D;
-      --card: #0D1A15;
-      --border: #1E3A2F;
-      --text: #F4F7FA;
-      --muted: #9CB5AC;
-      --cyan: #38BDF8;
-      --crimson: #E51A24;
-      --green: #10B981;
-      --amber: #FBBF24;
+      --bg: #FAF4E6;
+      --card: #FFFDF7;
+      --border: #DFD2B8;
+      --text: #231B12;
+      --muted: #6B5D4A;
+      --cyan: #0369A1;
+      --crimson: #C81E2B;
+      --green: #0F766E;
+      --amber: #B45309;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background:
-        radial-gradient(circle at 12% 6%, rgba(229, 26, 36, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.18), transparent 45%),
+        radial-gradient(circle at 12% 6%, rgba(229, 26, 36, 0.06), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.08), transparent 45%),
         var(--bg);
       color: var(--text);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -43,7 +43,7 @@
     @keyframes twinkle { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
     header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(8, 18, 14, 0.95);
+      background: rgba(255, 253, 247, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 6px 12px 10px;
@@ -86,7 +86,7 @@
     }
     button:hover { border-color: var(--cyan); }
     .btn-primary {
-      background: linear-gradient(90deg, #10B981, #0EA5E9); color: #07100D; border-color: #10B981; font-weight: 700;
+      background: linear-gradient(90deg, #0F766E, #0369A1); color: #FFFDF7; border-color: #0F766E; font-weight: 700;
     }
     .btn-kill {
       background: rgba(229, 26, 36, 0.15); color: var(--crimson); border-color: rgba(229, 26, 36, 0.5);
@@ -116,7 +116,7 @@
       max-height: 80px; overflow-y: auto;
     }
     .screen-box {
-      background: #07090D; border: 1px solid var(--border); border-radius: 10px;
+      background: #F4ECDB; border: 1px solid var(--border); border-radius: 10px;
       min-height: 110px; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .screen-box img { width: 100%; height: auto; display: block; }
