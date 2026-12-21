@@ -44,10 +44,10 @@ interface CommandCenterViewProps {
 }
 
 const QUICK_MACROS = [
-  'Open Notepad and type "Namaste from Vayun Skydive"',
-  'Open Chrome and search for ISRO latest news',
+  'Open Google Map and search Delhi',
+  'Open Notepad and type "Hello from Vayun Skydive"',
+  'Open Chrome and search for latest tech news',
   'Open Calculator, Notepad, and Paint',
-  'Capture screen and save to Desktop',
   'Open Wi-Fi Settings',
   'Open Downloads folder',
   'List running windows',
@@ -714,7 +714,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             onClick={() => handleRunCommand(q)}
             className={`px-2.5 py-1.5 rounded-xl border text-xs font-mono transition-all ${
               isLight
-                ? 'bg-white border-[#CBD5E1] text-[#334155] hover:border-[#0284C7] hover:text-[#0284C7]'
+                ? 'bg-[#FFFDF7] border-[#D8C9AB] text-[#4B3E2F] hover:border-[#0F766E] hover:text-[#0F766E]'
                 : 'bg-[#131722] border-[#222838] text-[#9AA4B2] hover:border-[#1CC8FF] hover:text-[#1CC8FF]'
             }`}
           >
@@ -753,7 +753,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                   handsFreeListen
                     ? 'border-[#E51A24] bg-[#E51A24]/15 text-[#E51A24] animate-pulse'
                     : isLight
-                    ? 'border-[#CBD5E1] text-[#334155]'
+                    ? 'border-[#D8C9AB] text-[#4B3E2F]'
                     : 'border-[#222838] text-[#9AA4B2]'
                 }`}
                 title="Continuously listen for voice commands, execute, and repeat"

@@ -31,22 +31,12 @@
       flex-direction: column;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .garland {
-      display: flex; justify-content: space-between; align-items: flex-start;
-      padding: 0 8px 4px; border-bottom: 1px solid var(--border);
-    }
-    .bulb { width: 6px; height: 8px; border-radius: 50%; animation: twinkle 1.8s infinite ease-in-out; }
-    .bulb:nth-child(4n+1) { background: #E51A24; box-shadow: 0 0 7px #E51A24; }
-    .bulb:nth-child(4n+2) { background: #10B981; box-shadow: 0 0 7px #10B981; animation-delay: 0.45s; }
-    .bulb:nth-child(4n+3) { background: #FBBF24; box-shadow: 0 0 7px #FBBF24; animation-delay: 0.9s; }
-    .bulb:nth-child(4n) { background: #38BDF8; box-shadow: 0 0 7px #38BDF8; animation-delay: 1.35s; }
-    @keyframes twinkle { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
     header {
       position: sticky; top: 0; z-index: 20;
       background: rgba(255, 253, 247, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 6px 12px 10px;
+      padding: 10px 12px;
       display: flex; flex-direction: column; gap: 8px;
     }
     .top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -131,15 +121,10 @@
 </head>
 <body>
   <header>
-    <div class="garland" aria-hidden="true">
-      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-    </div>
     <div class="top-row">
       <div class="brand">
         <img src="icon48.png" alt="Skydive" />
-        <span>🎄 Vayun Skydive</span>
+        <span>Vayun Skydive</span>
       </div>
       <div class="row">
         <span class="badge mono" id="bridge-badge"><span class="dot warn" id="bridge-dot"></span><span id="bridge-text">Probing...</span></span>
@@ -166,7 +151,7 @@
             <option value="openai:gpt-4o-mini">ChatGPT (GPT-4o Mini)</option>
             <option value="vayun-skydive-core">Instant Core (0 MB)</option>
           </select>
-          <button id="btn-mic" class="btn-mic mono" title="Speak English or Hinglish">🎙️</button>
+          <button id="btn-mic" class="btn-mic mono" title="Speak English or Hinglish">Mic</button>
           <button id="btn-lang" class="mini-btn mono" title="Switch Voice Language (English / Hindi)">EN</button>
           <button id="btn-loop" class="mono" title="Hands-Free Voice Loop">Loop</button>
         </div>

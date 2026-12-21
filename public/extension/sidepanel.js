@@ -98,13 +98,13 @@ async function syncChromeTabs() {
     row.className = 'list-item';
     row.innerHTML = `
       <div class="list-item-main" title="${escapeHtml(t.url)}">
-        <div class="list-item-title" style="${t.active ? 'color:var(--cyan);' : ''}">${t.pinned ? '📌 ' : ''}${escapeHtml(t.title)}</div>
+        <div class="list-item-title" style="${t.active ? 'color:var(--cyan);' : ''}">${t.pinned ? '[Pin] ' : ''}${escapeHtml(t.title)}</div>
         <div class="list-item-sub">${escapeHtml(t.url)}</div>
       </div>
       <div class="mini-btns">
-        <button class="mini-btn" data-act="mute">${t.muted ? '🔇' : '🔊'}</button>
-        <button class="mini-btn" data-act="pin">📌</button>
-        <button class="mini-btn" data-act="close" style="color:var(--crimson);">✕</button>
+        <button class="mini-btn" data-act="mute">${t.muted ? 'Unmute' : 'Mute'}</button>
+        <button class="mini-btn" data-act="pin">${t.pinned ? 'Unpin' : 'Pin'}</button>
+        <button class="mini-btn" data-act="close" style="color:var(--crimson);">Close</button>
       </div>
     `;
     row.querySelector('.list-item-main').addEventListener('click', async () => {

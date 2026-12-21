@@ -14,8 +14,7 @@ import {
   Puzzle,
   Download,
   Copy,
-  PanelRightOpen,
-  Snowflake
+  PanelRightOpen
 } from 'lucide-react';
 import { BrandLockup } from './components/common/BrandLockup';
 import { ToastContainer, notifyToast } from './components/common/Toast';
@@ -23,7 +22,6 @@ import { CommandCenterView } from './components/skydive/CommandCenterView';
 import { SystemControlDeck } from './components/skydive/SystemControlDeck';
 import { ModelsAndTechView } from './components/skydive/ModelsAndTechView';
 import { BharatFreeHubView } from './components/skydive/BharatFreeHubView';
-import { ChristmasLightsGarland, ChristmasSnowCanvas } from './components/skydive/ChristmasThemeOverlay';
 import { ApiKeysConfig, DiscoveryPayload, SkydiveTab } from './components/skydive/types';
 
 export function App() {
@@ -54,13 +52,6 @@ export function App() {
   });
   const [isKeyModalOpen, setIsKeyModalOpen] = useState(false);
   const [isExtModalOpen, setIsExtModalOpen] = useState(false);
-  const [snowEnabled, setSnowEnabled] = useState(() => {
-    try {
-      return localStorage.getItem('vayun_skydive_snow') !== '0';
-    } catch {
-      return true;
-    }
-  });
   const [killSwitchTriggered, setKillSwitchTriggered] = useState(false);
   const [pendingCommand, setPendingCommand] = useState<string | null>(null);
   const lastEscRef = useRef<number>(0);
@@ -81,14 +72,6 @@ export function App() {
       document.documentElement.classList.add('dark');
     }
   }, [theme]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('vayun_skydive_snow', snowEnabled ? '1' : '0');
-    } catch {
-      // ignore
-    }
-  }, [snowEnabled]);
 
   useEffect(() => {
     try {
@@ -185,28 +168,24 @@ export function App() {
           : 'bg-puzzle-dark text-[#F4F7FA] selection:bg-emerald-500/25'
       }`}
     >
-      <ChristmasSnowCanvas enabled={snowEnabled} theme={theme} />
-
-      {/* Top Skydive Holiday Workstation Header */}
+      {/* Top Skydive Workstation Header */}
       <header
         className={`sticky top-0 z-40 border-b backdrop-blur-md ${
           isLight ? 'bg-[#FFFDF7]/92 border-[#DFD2B8]' : 'bg-[#08120E]/90 border-[#1E3A2F]'
         }`}
       >
-        <ChristmasLightsGarland theme={theme} />
         <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Brand + Holiday OS Badge */}
+          {/* Left: Brand + OS Badge */}
           <div className="flex items-center gap-3">
             <BrandLockup theme={theme} onClick={() => setActiveTab('command')} />
             <div
               className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-semibold ${
                 isLight
-                  ? 'border-emerald-400 bg-emerald-50 text-emerald-800'
-                  : 'border-amber-400/40 bg-gradient-to-r from-[#E51A24]/15 via-emerald-500/15 to-amber-400/15 text-amber-300'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                  : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
               }`}
             >
-              <span>🎄</span>
-              <span>MERRY CHRISTMAS • {discovery?.osLabel?.toUpperCase() || 'LOCALHOST'} • ₹0</span>
+              <span>{discovery?.osLabel?.toUpperCase() || 'LOCALHOST'} • ₹0 FREE</span>
             </div>
           </div>
 
@@ -336,23 +315,6 @@ export function App() {
               title="Refresh local runtimes"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isProbing ? 'animate-spin' : ''}`} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSnowEnabled((s) => !s)}
-              className={`p-2 rounded-xl border ${
-                snowEnabled
-                  ? isLight
-                    ? 'border-sky-400 bg-sky-100 text-sky-700'
-                    : 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#38BDF8]'
-                  : isLight
-                  ? 'bg-[#F4ECDB] border-[#D8C9AB] text-[#6B5D4A]'
-                  : 'bg-[#131722] border-[#222838] text-[#9AA4B2]'
-              }`}
-              title={snowEnabled ? 'Pause Snowfall' : 'Enable Snowfall'}
-            >
-              <Snowflake className={`w-3.5 h-3.5 ${snowEnabled ? 'animate-spin' : ''}`} style={{ animationDuration: '9s' }} />
             </button>
 
             <button
@@ -592,7 +554,7 @@ export function App() {
         </div>
       )}
 
-      {/* Minimal Holiday Footer */}
+      {/* Minimal Footer */}
       <footer
         className={`relative z-20 border-t px-4 py-3 text-[11px] font-mono ${
           isLight ? 'border-[#DFD2B8] text-[#4B3E2F] bg-[#FFFDF7]/85' : 'border-[#1E3A2F] text-[#9AA4B2] bg-[#08120E]/70'
@@ -600,10 +562,10 @@ export function App() {
       >
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
           <span>
-            🎄 vayun.xyz_ Skydive Holiday Edition • Windows &amp; Chrome AI Controller
+            vayun.xyz_ Skydive • Windows &amp; Chrome AI Agent
           </span>
-          <span className={isLight ? 'text-emerald-700 font-semibold' : 'text-amber-400/90'}>
-            ❄️ Merry Christmas! 100% Free Forever • Zero Subscription • Built for Bharat
+          <span className={isLight ? 'text-emerald-700 font-semibold' : 'text-emerald-400'}>
+            100% Free Forever • Zero Subscription • Runs Locally
           </span>
         </div>
       </footer>

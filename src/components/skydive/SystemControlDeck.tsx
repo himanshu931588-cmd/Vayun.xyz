@@ -630,12 +630,19 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                     }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg border text-[11px] font-mono flex items-center justify-between transition-colors ${
                       isLight
-                        ? 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-[#0284C7]'
+                        ? 'bg-[#F4ECDB] border-[#E2D4B7] hover:border-[#0F766E]'
                         : 'bg-[#0B0D12] border-[#222838] hover:border-[#1CC8FF]'
                     }`}
                     title={`Open ${item.name}`}
                   >
-                    <span className="truncate">{item.isDir ? `📁 ${item.name}` : `📄 ${item.name}`}</span>
+                    <span className="truncate flex items-center gap-1.5">
+                      {item.isDir ? (
+                        <FolderOpen className="w-3.5 h-3.5 shrink-0 text-[#0F766E]" />
+                      ) : (
+                        <FileText className="w-3.5 h-3.5 shrink-0 text-[#0369A1]" />
+                      )}
+                      <span className="truncate">{item.name}</span>
+                    </span>
                     {!item.isDir && (
                       <span className="text-[10px] text-[#9AA4B2] shrink-0 ml-2">
                         {(item.sizeBytes / 1024).toFixed(0)} KB
@@ -789,7 +796,7 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
               >
                 <span className="truncate font-semibold">{p.name}</span>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className={isLight ? 'text-[#0284C7] font-semibold' : 'text-[#1CC8FF]'}>{p.ramMb} MB</span>
+                  <span className={isLight ? 'text-[#0369A1] font-semibold' : 'text-[#1CC8FF]'}>{p.ramMb} MB</span>
                   {p.hasWindow && (
                     <button
                       type="button"
@@ -800,10 +807,10 @@ export const SystemControlDeck: React.FC<SystemControlDeckProps> = ({ theme }) =
                           refreshAll();
                         }
                       }}
-                      className="text-[#E51A24] hover:underline text-[10px]"
+                      className="text-[#E51A24] hover:opacity-80 inline-flex items-center"
                       title={`Gracefully close ${p.name} window`}
                     >
-                      ✕
+                      <X className="w-3 h-3" />
                     </button>
                   )}
                 </div>
